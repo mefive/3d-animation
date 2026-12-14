@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>与罗摩相会 · 深空探索</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:#030609;color:#f6f7f7;font:14px/1.5 "PingFang SC","Microsoft YaHei",sans-serif;--gold:#e8ba7b;--pad:4.6vw;user-select:none}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+button{color:inherit;font:inherit;background:none;cursor:pointer;border:0;padding:0;transition:.25s}button:hover{color:var(--gold)}button:focus-visible{outline:1px solid var(--gold);outline-offset:5px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;display:block}header,footer,.tools,.brand,.row,.primary,.chapter,.controls{display:flex;align-items:center}header,footer{position:absolute;left:var(--pad);right:var(--pad);justify-content:space-between}
+#ui{position:absolute;inset:0;pointer-events:none;transition:opacity .4s;background:linear-gradient(#01050a57,transparent 16%, transparent 76%,#02050bbc);text-shadow:0 1px 7px #0008}
+#ui button,#ui input,#ui dialog{pointer-events:auto}
+#ui.hidden,#ui.quiet{opacity:0}#ui.quiet *{pointer-events:none}#ui.hidden *{pointer-events:none}
+header{top:5.1vh}.brand{gap:14px;font:500 15px 'Helvetica Neue',sans-serif;letter-spacing:5px}.brand svg{width:39px;height:39px;stroke-width:1.1}.tools{gap:17px}.tools button,.controls button{display:grid;place-items:center;width:34px;height:34px}.tools svg{width:20px;height:20px}button.on{color:var(--gold)}
+#hero{position:absolute;left:7.6vw;top:47%;transform:translateY(-50%);transition:opacity .65s,margin .6s}
+#ui:not(.home) #hero{opacity:0;pointer-events:none;margin-left:-15px;visibility:hidden}
+.kicker,.mono{font:500 11px/1.5 "SFMono-Regular",Menlo,monospace;letter-spacing:2px;color:var(--gold)}
+.kicker{display:flex;align-items:center;gap:14px;letter-spacing:3px}.kicker:before{content:"";width:34px;height:1px;background:var(--gold)}
+h1{font:500 clamp(46px,5.4vw,112px)/1.25 "Songti SC",STSong,"Noto Serif CJK SC",serif;letter-spacing:.083em;margin:21px 0 15px -4px;text-shadow:0 3px 24px #0008}
+.english{font:300 clamp(10px,1.01vw,19px) "Helvetica Neue",Arial,sans-serif;letter-spacing:.37em;color:#c2cdd5}
+.primary{background:#f1e3cb;color:#1b1c1e;padding:16px 28px;gap:26px;font-weight:500;letter-spacing:.17em;border-radius:3px;box-shadow:0 5px 36px #090a1070}.primary:hover{background:#fff3da;transform:translateY(-2px);color:black}.primary svg{width:18px;height:18px}.row{gap:32px;margin-top:clamp(32px,6vh,72px)}.ghost{display:flex;gap:10px;align-items:center;letter-spacing:2px}.ghost svg{width:17px}
+footer{bottom:5.6vh;gap:4vw}.chapter{gap:12px;color:#adb7bf;letter-spacing:1.5px;white-space:nowrap;font-size:13px;padding:12px 0}.chapter .mono{color:#9ba6b0}.chapter.active,.chapter.active .mono,.chapter:hover{color:var(--gold)}
+#stops{display:flex;flex:1;align-items:center;gap:1.6vw;max-width:850px}#stops i{flex:1;height:1px;background:#ffffff42;position:relative}#stops i b{position:absolute;inset:0;background:#ebc08c;transform-origin:left;transform:scaleX(0)}
+.controls{gap:12px}.controls .sep{width:1px;height:17px;background:#fff4;margin:0 5px}.controls #mode{width:auto;display:flex;gap:8px;letter-spacing:1px;font-size:13px}.controls #mode svg{width:17px}
+#readout{font:12px Menlo,monospace;letter-spacing:2px;color:#c7d1da;display:flex;gap:12px;align-items:center}
+#readout:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 9px #f8c171}
+.home .controls,#ui:not(.home) #readout{display:none}
+#hud{position:absolute;top:calc(5.1vh + 63px);left:var(--pad);font:12px Menlo,monospace;color:#d6e0ea;letter-spacing:1px}
+#hint{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;letter-spacing:1.4px;color:#edf2f6;opacity:0;transition:.5s;font-size:13px;background:#050c14aa;padding:10px 20px;border-radius:3px}
+#hint.visible{opacity:1}dialog{background:#0b131cee;color:#e0e7eb;border:1px solid #cadbea44;width:min(410px,92%);border-radius:8px;padding:32px;backdrop-filter:blur(20px)}dialog::backdrop{background:#03081299}dialog h2{font:500 22px "PingFang SC",sans-serif;letter-spacing:2px;margin:0 0 20px}dialog p{display:flex;justify-content:space-between;gap:16px;font-size:13px;padding:9px 0;border-bottom:1px solid #fff2;margin:0}dialog span{color:var(--gold)}dialog button{position:absolute;right:26px;top:27px;padding:5px}
+#err{display:none;position:absolute;background:#09121d;inset:0;place-items:center;text-align:center;padding:10vw;z-index:10}
+@media(max-width:850px){.chapter{font-size:12px;gap:5px;letter-spacing:0}#readout{display:none}.tools{gap:7px}.controls{gap:6px}#hero{left:6vw}.row{gap:22px}.primary{padding:14px 21px;gap:13px}}
+@media(max-width:700px){footer{flex-direction:column-reverse;gap:6px;bottom:3vh;align-items:stretch}.controls{justify-content:center;gap:18px}.brand{font-size:12px;gap:9px}.brand svg{width:32px}.chapter{flex-direction:column;gap:2px}.chapter .mono{font-size:10px}#stops{gap:10px}#hero{top:66%;left:8vw}h1{font-size:10.5vw}.english{font-size:2.1vw}.row{margin-top:32px;gap:22px}.primary{font-size:13px}.ghost{font-size:12px}.kicker{font-size:9px}.tools button{width:30px}#hint{bottom:19%;font-size:11px;letter-spacing:0}#hud{top:12vh}header{top:4vh}}
+@media(max-height:520px){#hero{top:44%}.row{margin-top:18px}h1{margin:9px 0;font-size:40px}footer{bottom:2vh}#hint{bottom:26%}.controls{gap:4px}.chapter .mono{display:none}}
+#touch{display:none}
+@media (pointer:coarse){
+ #ui.manual #touch{display:flex;position:absolute;bottom:22%;width:100%;justify-content:space-between;align-items:center;padding:0 6vw}
+ #touch button{width:44px;height:44px;display:grid;place-items:center;border:1px solid #fff5;background:#091018a0;touch-action:none;border-radius:50%;margin:3px;font-size:18px}
+ #touch .pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr)}
+ #touch button:first-child{grid-column:2}
+ #touch button:nth-child(2){grid-column:1}
+ #touch button:active{background:#ddb57580}
+}
+#map,#conditions,#back{display:flex;width:auto;gap:9px;font-size:13px;letter-spacing:1px}
+#map{padding:0 15px 0 0;border-right:1px solid #fff3}
+#map svg{width:18px}
+#continue,#interact,#telemetry,#actionbar,#ui.exploring footer,#ui.exploring #hud{display:none}
+#ui.arrived #continue,#ui.exploring #interact:not(:empty){display:block;position:absolute;bottom:15.5vh;left:50%;transform:translateX(-50%);padding:11px 20px;background:#0a1622cf;border:1px solid #f3d3a880;color:#f4dec0;border-radius:4px;letter-spacing:1px;backdrop-filter:blur(12px)}
+#ui.exploring #interact:not(:empty){bottom:17vh;font-size:13px}
+#ui.arrived #continue:hover{background:#f1e3cb;color:#141516}
+#ui.exploring{background:linear-gradient(#01060c9e,transparent 25%,transparent 70%,#04070ed6)}
+#ui.exploring #telemetry{display:block;position:absolute;left:var(--pad);top:16%;text-shadow:0 1px 8px #000,0 2px 16px #000c}
+#telemetry h2{font:500 clamp(23px,2.13vw,40px) "Songti SC",serif;margin:6px 0;letter-spacing:.13em}
+#numbers{font:12px/1.9 Menlo,monospace;color:#e2e7ed}
+#ui.exploring #actionbar{display:flex;justify-content:space-between;align-items:center;position:absolute;bottom:5.4vh;left:var(--pad);right:var(--pad)}
+#ui.exploring #hint{bottom:25%;white-space:normal;max-width:min(80%,560px);width:max-content}
+#vehicles,.tabs,#ticks,.rowline,#environment label{display:flex;align-items:center;gap:22px}
+#vehicles button{padding:9px 0;border-bottom:2px solid transparent;color:#cbd4de;letter-spacing:1px;font-size:13px}
+#vehicles button.on,.tabs button.on{border-color:var(--gold);color:var(--gold)}
+#vehicles button:hover,#landmarks button:hover,#map:hover,#ticks button:hover{color:var(--gold)}
+#atlas{width:min(660px,94vw);background:linear-gradient(135deg,#102130f7,#080e17f7);padding:32px 38px;max-height:94vh}
+#atlas h2{font:500 29px "Songti SC",serif;margin:6px 0 15px;letter-spacing:3px}
+#atlas button:not(.dismiss){position:static;padding:0;text-align:left}
+.tabs{border-bottom:1px solid #fff2;margin-bottom:18px}
+#atlas .tabs button{border-bottom:2px solid transparent;padding:9px 1px;color:#abbccb}
+#atlas .tabs button.on{border-color:var(--gold);color:var(--gold)}
+#diagram{position:relative;width:100%;height:94px;margin:12px 0 17px}
+#diagram svg{width:100%;height:100%}
+#pin{position:absolute;background:#ffe4ac;border-radius:50%;box-shadow:0 0 12px #ffbd59;width:8px;height:8px;transform:translate(-50%,-50%)}
+#landmarks{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#atlas #landmarks button{padding:11px 4px 11px 12px;background:#7a9bb210;border-radius:3px;letter-spacing:1px}
+#atlas #landmarks button:hover,#atlas #landmarks button:focus{background:#be98601f}
+#landmarks button:before{content:attr(data-index);font:10px Menlo,monospace;color:#bb955e;margin-right:10px}
+#description{border:0;color:#adbdcc;padding:16px 0 0}
+#environment[hidden],#places[hidden]{display:none}
+.rowline,#environment label,#ticks{justify-content:space-between}
+#environment label{margin-top:26px;color:#cbd8e4}
+#environment output,#phaseLabel,#cycle,#apply{color:var(--gold)}
+#environment input{accent-color:#ddb57e;width:100%;margin:14px 0;cursor:pointer}
+#ticks{gap:0;font-size:12px}
+#environment .rowline:last-child{margin-top:18px;border-top:1px solid #fff2;padding-top:20px}
+#atlas #apply{background:#f1e3cb;color:#101820;padding:10px 16px;border-radius:3px}
+@media(max-width:760px){
+ #map span{display:none}#map{padding-right:6px}
+ #atlas{padding:24px 17px}#atlas #landmarks button{padding:10px 3px;text-align:center;font-size:12px;letter-spacing:0}
+ #landmarks button:before{display:none}
+ #actionbar{flex-direction:column-reverse;gap:6px}
+ #ui.arrived #continue,#ui.exploring #interact:not(:empty){bottom:21%;white-space:nowrap}
+ #ui.exploring #hint{bottom:max(44%,275px)}#ui.exploring #telemetry{top:13%}
+ #numbers{font-size:10px}#diagram{height:68px}#ticks{font-size:10px}
+ #ui.exploring #touch{bottom:29%}
+}
+@media(max-height:540px){
+ #ui.exploring #telemetry{top:22%}
+ #ui.exploring #actionbar{bottom:1%;flex-direction:row}
+ #vehicles{gap:11px}#ui.exploring #interact:not(:empty){bottom:13%}
+}
+/* Chapter menu and transitions */
+#ui.home #stops,#ui:not(.home) #direct,#ui.home #chapterName{display:none}
+#direct{font-size:13px}
+#brand{flex-shrink:0}
+#chapterName{margin:0 auto 0 20px;border-left:1px solid #fff4;padding-left:20px;font-size:13px;letter-spacing:2px}
+#chapters{display:grid;gap:10px;width:clamp(318px,30vw,535px);margin-top:clamp(24px,5vh,64px)}
+#chapters button{display:flex;align-items:center;gap:1.35em;letter-spacing:.1em;background:linear-gradient(105deg,#12202d9c,#09111b9c);border:1px solid #b4c7d348;padding:0 1.5em;height:clamp(54px,7.7vh,78px);border-radius:4px;backdrop-filter:blur(10px)}
+#chapters strong{font-size:clamp(17px,1.33vw,23px);font-weight:500;letter-spacing:.14em}
+#chapters span,#chapters small{font-size:12px}
+#chapters span{color:var(--gold);padding-right:1.35em;border-right:1px solid #bbcbd646}
+#chapters small{margin-left:auto;color:#c7d1dc;letter-spacing:.08em}
+#chapters button:after{content:'→';font:22px/1 Arial;color:var(--gold);transition:transform .25s}
+#chapters #start,#chapters button:hover,#chapters button:focus-visible{background:#f1e3cb;color:#151b20;border-color:#f1e3cb}
+#chapters :is(#start,button:hover,button:focus-visible) :is(span,small),#chapters :is(#start,button:hover,button:focus-visible):after{color:#40392f;border-color:#5d493459}
+#chapters button:hover:after{transform:translateX(4px)}
+#ui.home footer{flex-direction:row;align-items:center}
+#ui.arrived #continue,#advance,#finish{color:#14191c;background:#f1e3cb;border:1px solid transparent;padding:11px 18px;border-radius:3px;letter-spacing:1px}
+#advance{display:block;white-space:nowrap;width:auto;height:auto;font-size:13px}
+#ui.arrived #continue:hover,#advance:hover,#finish:hover{background:#fff4dd}
+#storybar,#finale{display:none}
+#ui.story #actionbar,#ui.story #telemetry,#ui.story #interact:not(:empty),#ui.story #touch{display:none}
+#ui.story #storybar{position:absolute;bottom:5.6vh;left:var(--pad);right:var(--pad);display:flex;align-items:center;gap:20px}
+#storyPlay{padding:8px}#stage{color:var(--gold);letter-spacing:.14em}
+#progress{flex:1;min-width:55px;accent-color:var(--gold);cursor:pointer;height:22px}
+#elapsed{font:12px Menlo,monospace;letter-spacing:.04em}
+#storyHome{padding-left:18px;border-left:1px solid #fff4}
+#ui.ended #finale{display:grid;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);justify-items:center;gap:18px}
+#ui.ended{background:radial-gradient(#010711a8,#0107106b)}
+#finale .kicker:after{content:'';width:34px;height:1px;background:currentColor}
+#finale h2{font:500 clamp(36px,4.4vw,80px) "Songti SC",serif;letter-spacing:.15em;margin:0 0 14px}
+#finale button{margin:0 12px}#finale{white-space:nowrap}
+@media(max-width:1080px){
+ #actionbar .tools{gap:10px}#advance{padding:9px 11px}
+ #vehicles{gap:14px}
+}
+@media(max-width:900px){
+ #ui.exploring #actionbar{flex-direction:column-reverse;gap:10px;bottom:3vh}
+ #chapterName{font-size:11px;letter-spacing:1px;margin-left:8px;padding-left:10px}
+ #ui.exploring #interact:not(:empty){bottom:max(20vh,125px)}
+}
+@media(max-width:700px),(max-aspect-ratio:1/1){
+ #hero{top:auto;bottom:12%;transform:none;left:8vw}
+ #chapters{width:min(84vw,375px);gap:7px;margin-top:3vh}
+ #chapters button{height:clamp(44px,6.6vh,60px);padding:0 4vw;gap:3vw}
+ #chapters span{padding-right:3vw}
+ #chapters span,#chapters small{font-size:11px}
+ #chapters strong{font-size:16px}
+ #ui.home footer{left:8vw;bottom:4.5vh}
+ #ui.home #readout{display:flex;font-size:10px}
+ #hero h1{margin:10px 0}
+ #ui.home{background:linear-gradient(transparent 26%,#02070f88 52%,#02060bab)}
+ #actionbar .tools{gap:12px}
+ #back,#actionbar #clear{display:none}
+ #ui:not(.home) .brand{font-size:0;gap:0}
+ #ui.story #storybar{gap:9px;font-size:12px}
+ #storyHome{padding-left:8px}#elapsed{font-size:10px}
+}
+@media(max-width:365px){
+ #advance span{display:none}
+ #chapterName{font-size:10px;letter-spacing:0;padding-left:6px;margin-left:5px;white-space:nowrap}
+ #ui:not(.home) .tools{gap:4px}
+ #ui.exploring #touch{bottom:32%}
+ #ui.exploring #hint{bottom:52%}
+ #ui.exploring #interact:not(:empty){bottom:126px}
+ #ui.arrived #continue{bottom:126px}
+ #telemetry h2{margin:3px 0}
+ #chapters small{display:none}#chapters button:after{margin-left:auto}
+ #ui.story #elapsed{display:none}
+}
+@media(max-height:550px) and (orientation:landscape){
+ #hero{top:49%;left:6vw;bottom:auto;transform:translateY(-50%)}
+ #hero .kicker,#chapters small{display:none}
+ #hero h1{font-size:min(5.8vw,10vh);margin:0 0 4px}
+ #chapters{margin-top:3.4vh;gap:5px;width:clamp(225px,36vw,315px)}
+ #chapters button{height:clamp(34px,11vh,50px);gap:12px;padding:0 13px}
+ #chapters button:after{margin-left:auto}
+ #ui.home footer{bottom:3vh;left:6vw}
+ #ui.exploring #actionbar{flex-direction:row;gap:6px}
+ #ui.exploring #hint{bottom:42%}
+ #actionbar #back,#actionbar #clear{display:none}
+ #ui.exploring #interact:not(:empty){bottom:16vh}
+ #ui.arrived #continue{bottom:20vh}
+ #ui.exploring #hint{max-width:44vw;font-size:11px}
+ #actionbar .tools{gap:7px}
+ #ui.exploring #interact:not(:empty){bottom:max(16vh,64px)}
+ #ui.exploring #touch{bottom:24%}
+}
+@media(max-height:550px) and (max-width:700px) and (orientation:landscape){
+ #advance span{display:none}
+ #actionbar #conditions,#vehicles button{font-size:11px}
+ #vehicles{gap:8px}
+ #ui.arrived #continue{bottom:31vh}
+}
+</style>
+</head>
+<body>
+<canvas aria-label="罗摩飞船实时三维场景"></canvas>
+<div id="ui" class="home">
+<header>
+<button id="brand" class="brand" title="返回首页"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15.5"/><ellipse cx="20" cy="20" rx="22" ry="5.6" transform="rotate(-39 20 20)"/><path d="M12 28 20 9l8 19-8-5Z"/><circle cx="34" cy="8" r="2" fill="#efc384" stroke="none"/></svg>RAMA</button><span id="chapterName"></span>
+<div class="tools"><button id="map" title="舱内地图（M）"><svg viewBox="0 0 24 24"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15m6-12v15"/></svg><span>舱内地图</span></button><button id="audio" title="开启声音"></button><button id="help" title="操作说明（?）"></button><button id="screen" title="全屏（F）"></button></div>
+</header>
+<div id="hero">
+<div class="kicker">深空考察</div>
+<h1>与罗摩相会</h1>
+<div class="english">RENDEZVOUS WITH RAMA</div>
+<nav id="chapters" aria-label="选择章节">
+<button id="start"><span>第一章</span><strong>进入罗摩</strong><small>自动航行</small></button>
+<button id="explore"><span>第二章</span><strong>探索罗摩</strong><small>自由探索</small></button>
+<button id="awaken"><span>第三章</span><strong>罗摩苏醒</strong><small>自动播放</small></button>
+</nav>
+</div>
+<div id="hud"></div>
+<div id="telemetry"><div class="mono" id="sector"></div><h2 id="location"></h2><div id="numbers"></div></div>
+<button id="interact"></button>
+<button id="continue">进入第二章 · 探索罗摩　→</button>
+<div id="finale"><div class="kicker">第三章结束</div><h2>罗摩苏醒</h2>
+<div><button id="restart">重播第三章</button><button id="finish">返回首页　→</button></div></div>
+<div id="storybar">
+<button id="storyPlay"></button><span id="stage"></span>
+<input type="range" id="progress" min="0" max="7" step=".001" aria-label="第三章播放进度">
+<span id="elapsed"></span><button id="storyHome">返回首页</button>
+</div>
+<div id="hint" role="status"></div>
+<div id="touch"><div class="pad"><button data-key="w" aria-label="前进">↑</button><button data-key="a" aria-label="左移">←</button><button data-key="s" aria-label="后退">↓</button><button data-key="d" aria-label="右移">→</button></div><div><button data-key="e" aria-label="上升">＋</button><button data-key="q" aria-label="下降">−</button></div></div>
+<div id="actionbar">
+<div id="vehicles"></div><div class="tools">
+<button id="conditions"></button><button id="back" title="返回入舱航线">返回航线</button><button id="clear" title="隐藏界面（H）"></button><button id="advance" title="结束探索，进入第三章">进入第三章<span> · 罗摩苏醒</span>　→</button></div>
+</div>
+<footer>
+<button id="direct" class="ghost"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 8 7 4-7 4z" fill="currentColor"/></svg>直达全景</button>
+<nav id="stops" aria-label="选择航段">
+<button class="chapter active"><span class="mono">01</span>深空接近</button><i><b></b></i>
+<button class="chapter"><span class="mono">02</span>北极气闸</button><i><b></b></i>
+<button class="chapter"><span class="mono">03</span>中央轮毂</button><i><b></b></i>
+<button class="chapter"><span class="mono">04</span>罗摩全景</button>
+</nav>
+<div id="readout">50 × 20 KM</div>
+<div class="controls"><button id="home" title="返回首页"></button><button id="play" title="暂停"></button><button id="speed" title="调整航速">1×</button><div class="sep"></div><button id="mode" title="切换飞行模式（G）"></button><button id="hide" title="隐藏界面（H）"></button></div>
+</footer>
+<dialog id="atlas">
+<button id="dismiss" class="dismiss" title="关闭"></button>
+<div class="mono">RAMA　/　50 KM</div><h2>舱内地图</h2>
+<div class="tabs"><button id="travel">选择地点</button><button id="settings">环境与时间</button></div>
+<div id="places">
+<div id="diagram"><svg viewBox="0 0 600 112" preserveAspectRatio="none">
+<defs><pattern id="lines" width="22" height="40" patternUnits="userSpaceOnUse"><path d="M0 0v40" stroke="#7790a8" opacity=".22"/></pattern></defs>
+<path d="M55 5H552Q592 52 552 107H55Q8 56 55 5Z" fill="url(#lines)" stroke="#668198"/>
+<path d="M35 56h539M30 56l84-46m-84 46 84 46M581 49l-90 7 90 7" stroke="#91a6b4" stroke-dasharray="3 4"/>
+<path d="M249 6h108v100H249Z" fill="#31758b55" stroke="#669bab"/>
+<path d="M56 12h190m113 0h194M56 100h190m113 0h194" stroke="#f6cf8e" stroke-width="2"/>
+<path d="M119 12v10h4V12h20v5h4v-5h39v7h13v-7m85 88v-6h7v-6h6V70h6v15h7v8h8v7M112 100V80h8v20h19V89h13v11h31V82h6v18" fill="#9eafba"/>
+</svg><b id="pin"></b></div>
+<div id="landmarks"></div><p id="description"></p>
+</div>
+<div id="environment">
+<div class="rowline"><strong id="phaseLabel"></strong><button id="cycle"></button></div>
+<input type="range" id="phase" min="0" max="7" step="0.01" aria-label="罗摩苏醒进度"><div id="ticks"></div>
+<label>自转周期<output id="spinText"></output></label><input type="range" id="period" min="160" max="480" step="10" value="240">
+<label>大气密度<output id="airText"></output></label><input type="range" id="air" min=".45" max="1.65" step=".05" value="1">
+<div class="rowline"><button id="defaults">恢复默认设置</button><button id="apply">返回场景　→</button></div>
+</div>
+</dialog>
+<dialog id="guide"><button id="close" title="关闭"></button><h2>操作说明</h2>
+<p>舱内地图 / 环境与时间<span>M / T</span></p><p>切换飞行与地面模式<span>V</span></p><p>跳跃 / 查看附近物品<span>空格 / X</span></p><p>环顾四周<span>拖动画面</span></p><p>调整视野<span>滚轮 / 双指缩放</span></p>
+<p>暂停或继续播放<span>空格</span></p><p>切换航线与自由飞行<span>G</span></p>
+<p>前后左右移动<span>W A S D</span></p><p>上升 / 下降<span>E / Q</span></p><p>加速飞行<span>按住 Shift</span></p><p>释放照明弹（船内）<span>L</span></p>
+<p>切换航段<span>1 – 4</span></p><p>恢复当前航段视角<span>R</span></p><p>隐藏或显示界面<span>H / 轻点画面</span></p><p>全屏 / 退出全屏<span>F</span></p>
+</dialog>
+</div>
+<div id="err"></div>
+<script>/* bundled */</script>
+</body></html>

@@ -1,0 +1,101 @@
+import {chromium} from 'playwright-core'
+import {strict as assert} from 'node:assert'
+import {mkdir} from 'node:fs/promises'
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',args:['--enable-unsafe-swiftshader']})
+const url=new URL('../qin.html',import.meta.url).href
+const errors=[]
+await mkdir('test-output',{recursive:true})
+async function open(width,height,opts={},init){
+ const mobile=width<900
+ const page=await b.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile,offline:true,...opts})
+ page.setDefaultTimeout(8000)
+ page.on('pageerror',err=>{console.log(err);errors.push(err)})
+ page.on('request',r=>{if(/^https?:/.test(r.url())) errors.push('外部请求 '+r.url())})
+ page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log(m.text())})
+ if(init)await page.addInitScript(init)
+ await page.goto(url)
+ return page
+}
+function save(p,n){return p.screenshot({path:'test-output/'+n+'.jpg',quality:90})}
+try{
+ for(const [w,h] of [[1440,900],[390,844],[320,568],[844,390],[1024,768]]){
+   const p=await open(w,h)
+   await save(p,'home'+w)
+   const click=selector=>w<900?p.tap(selector):p.click(selector)
+   await click('#guide');await save(p,'guide'+w)
+   await click('#locations button:last-child')
+   await p.waitForFunction(()=>document.querySelector('canvas').width>300 || document.body.classList.contains('flat'))
+   assert(!await p.isVisible('#gallery'))
+   await p.waitForTimeout(300)
+   await save(p,'free'+w)
+   if(w===390){
+     const session=await p.context().newCDPSession(p)
+     const dispatch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints})
+     await dispatch('touchStart',{x:74,y:683})
+     await dispatch('touchMove',{x:74,y:648})
+     await p.waitForFunction(()=>document.getElementById('place').textContent==='自由探索')
+     await dispatch('touchEnd')
+     const projection=()=>p.evaluate(()=>{
+       const gl=document.querySelector('canvas').getContext('webgl')
+       const program=gl.getParameter(gl.CURRENT_PROGRAM)
+       return ['focal','forward','eye'].map(name=>[...gl.getUniform(program,gl.getUniformLocation(program,name))])
+     })
+     const before=await projection()
+     await dispatch('touchStart',{x:245,y:435})
+     await dispatch('touchMove',{x:306,y:400})
+     await dispatch('touchEnd')
+     await dispatch('touchStart',{x:119,y:361},{x:214,y:371})
+     await dispatch('touchMove',{x:55,y:361},{x:274,y:371})
+     await dispatch('touchEnd')
+     await dispatch('touchStart',{x:345,y:655})
+     await p.waitForTimeout(600)
+     await dispatch('touchEnd')
+     const after=await projection()
+     assert(after[0][0]>before[0][0])
+     assert.notDeepEqual(after[1],before[1])
+     assert(after[2][1]>before[2][1])
+     await p.setViewportSize({width:844,height:390})
+     await p.waitForFunction(()=>document.querySelector('canvas').width>document.querySelector('canvas').height)
+     await p.setViewportSize({width:w,height:h})
+     console.log('PASS touch, pinch, height and rotation')
+   }
+   await click('#return')
+   await click('#enter')
+   await p.waitForTimeout(700)
+   await click('#toggle')
+   await p.waitForSelector('#toggle[aria-label="继续"]')
+   await save(p,'tour'+w)
+   await click('#nextPlace')
+   assert.equal(await p.textContent('#place'),'水银河')
+   if(w===390){
+     await p.evaluate(()=>document.querySelector('canvas').getContext('webgl').getExtension('WEBGL_lose_context').loseContext())
+     await p.waitForSelector('#gallery.show')
+     assert.equal(await p.textContent('figure.current figcaption'),'水银河')
+     await p.tap('#nextPlace')
+     assert.equal(await p.textContent('figure.current figcaption'),'咸阳城')
+     console.log('PASS context loss')
+   }
+   await click('#return')
+   await click('#about')
+   assert(await p.isVisible('#info'))
+   await click('#dismiss')
+   console.log('PASS',w,h)
+   await p.close()
+ }
+ const p=await open(390,844,{userAgent:'Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 Chrome/99.0 Mobile MicroMessenger/8.0'},()=>HTMLCanvasElement.prototype.getContext=()=>null)
+ await p.tap('#explore')
+ await p.waitForSelector('#gallery.show')
+ await p.tap('#nextPlace')
+ assert.equal(await p.textContent('figure.current figcaption'),'青铜门')
+ await save(p,'flat')
+ await p.tap('#switch')
+ await p.tap('#toggle')
+ await p.tap('#return')
+ await p.close()
+ const no=await open(390,844,{javaScriptEnabled:false})
+ assert(await no.isVisible('#disabled'))
+ assert.equal(await no.locator('figure img:visible').count(),7)
+ await save(no,'noscript');await no.close()
+ assert.equal(errors.length,0)
+ console.log('PASS offline fallback')
+}finally{await b.close()}

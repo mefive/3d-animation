@@ -1,0 +1,13 @@
+{
+  "name": "sci-fi-scenes",
+  "private": true,
+  "workspaces": [
+    "scenes/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "package": "npm run package --workspaces --if-present",
+    "build:pages": "npm run build && node scripts/pages.mjs"
+  }
+}

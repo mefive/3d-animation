@@ -1,0 +1,15 @@
+{
+  "name": "qin-underworld",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "《秦始皇陵》离线交互场景",
+  "files": ["qin.html"],
+  "exports": {"./qin.html":"./qin.html"},
+  "scripts": {
+    "build":"node build.mjs",
+    "dev":"node --watch --watch-path=src --watch-path=assets build.mjs",
+    "test":"npm run build && node tests/scene.mjs",
+    "package":"npm run build && node package.mjs"
+  },
+  "devDependencies":{"esbuild":"0.25.11","playwright-core":"1.56.1"}
+}

@@ -1,0 +1,35 @@
+{
+  "name": "rama-encounter",
+  "version": "1.0.0",
+  "description": "《与罗摩相会》可离线运行的 WebGL 2 交互场景，含三个章节。",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./embed.d.ts",
+      "import": "./embed.js"
+    },
+    "./rama.html": "./rama.html",
+    "./index.html": "./rama.html",
+    "./package.json": "./package.json"
+  },
+  "types": "./embed.d.ts",
+  "files": ["rama.html", "embed.js", "embed.d.ts"],
+  "scripts": {
+    "dev": "node --watch --watch-path=src --watch-path=build.mjs build.mjs",
+    "build": "node build.mjs",
+    "test": "npm run build && npm run test:physics && node tests/flight.mjs",
+    "test:physics": "node tests/physics.mjs",
+    "test:chapters": "node tests/chapters.mjs",
+    "test:explore": "node tests/explore.mjs",
+    "test:touch": "node tests/touch.mjs",
+    "test:flight": "node tests/run.mjs",
+    "prepack": "node build.mjs && node tests/physics.mjs",
+    "package": "node package.mjs",
+    "test:package": "npm run package && node tests/package.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.11",
+    "playwright-core": "1.56.1",
+    "three": "0.180.0"
+  }
+}

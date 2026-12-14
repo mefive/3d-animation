@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>科幻场景</title>
+  <style>body{background:#030609;color:#f1e3cb}a{color:inherit}</style>
+</head>
+<body>
+  <a href="./rama.html">进入《与罗摩相会》</a>
+  <script>
+    const scene = new URL(document.querySelector('a').href)
+    scene.search = location.search
+    scene.hash = location.hash
+    location.replace(scene.href)
+  </script>
+</body>
+</html>
