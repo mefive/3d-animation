@@ -6,7 +6,7 @@ import {atmosphere} from './weather.js'
 import {clamp} from './flight.js'
 const $=id=>document.getElementById(id)
 const axis=new T.Vector3(0,0,1)
-export function expedition({world,cam,scene,hint,keys,enter,resetView}){
+export function expedition({world,cam,scene,hint,keys,pad,mobile,enter,resetView}){
  const {inside,barriers,exhibits,U,lamp}=world
  const move=simulate(barriers),s=move.state,actors=life(inside,cam,scene)
  const weather=atmosphere(inside,U,lamp),atlas=$('atlas')
@@ -14,7 +14,10 @@ export function expedition({world,cam,scene,hint,keys,enter,resetView}){
  let last=-1,action=null,water=false,atFlower=false,nearHall=false
  function chooseMode(mode,p=s.pos,quiet=false){
    move.set(mode,p);s.shore=false
-   if(!quiet)hint(matchMedia('(pointer:coarse)').matches?'按住方向键移动，拖动画面转向':{walk:'WASD 行走 · 空格跳跃 · 按住 Shift 奔跑',boat:'WASD 驾驶 · 按住 Shift 加速',bike:'WASD 飞行 · Q / E 升降 · 松开后滑行',fly:'WASD 飞行 · Q / E 升降'}[s.mode])
+   const flying=s.mode==='fly'||s.mode==='bike'
+   pad.setFlight(flying)
+   const touchHint=flying?'左侧摇杆移动，右侧箭头升降，拖动画面转向':'推动摇杆移动，拖动画面转向'
+   if(!quiet)hint(mobile.matches?touchHint:{walk:'WASD 行走 · 空格跳跃 · 按住 Shift 奔跑',boat:'WASD 驾驶 · 按住 Shift 加速',bike:'WASD 飞行 · Q / E 升降 · 松开后滑行',fly:'WASD 飞行 · Q / E 升降'}[s.mode])
    for(const button of $('vehicles').children){
      button.classList.toggle('on',button.dataset.mode===s.mode)
    }
@@ -31,7 +34,7 @@ export function expedition({world,cam,scene,hint,keys,enter,resetView}){
  function startChapter(story){
    sim.story=story;sim.phase=story?0:5;sim.cycle=story
    arrive(0)
-   hint(story?'': '打开舱内地图，选择想去的地点')
+   hint(story?'':mobile.matches?'左侧摇杆移动，右侧箭头升降，拖动画面转向':'打开舱内地图，选择想去的地点')
  }
  function leave(){
    sim.active=false;sim.focus=-1;sim.sound={};sim.cycle=false;sim.story=false;sim.phase=5
@@ -58,7 +61,7 @@ export function expedition({world,cam,scene,hint,keys,enter,resetView}){
    renderSelection(sim.place);syncSettings()
  }
  function open(settings=false){
-   keys.clear();tab(settings);atlas.showModal()
+   keys.clear();pad.reset();tab(settings);atlas.showModal()
  }
  $('dismiss').onclick=()=>atlas.close()
  atlas.addEventListener('click',e=>{
@@ -90,10 +93,10 @@ export function expedition({world,cam,scene,hint,keys,enter,resetView}){
    b.onclick=()=>switchMode(id);$('vehicles').appendChild(b)
  }
  function stairs(){
-   move.descend();sim.angle=s.stairAngle
+   pad.setFlight(false);move.descend();sim.angle=s.stairAngle
    resetView(0,-.86)
    for(const b of $('vehicles').children)b.classList.toggle('on',b.dataset.mode==='walk')
-   hint(matchMedia('(pointer:coarse)').matches?'按住 ↑ 下行，按住 ↓ 上行':'W 下行 · S 上行 · 按住 Shift 加速')
+   hint(mobile.matches?'摇杆向前推下楼，向后拉上楼':'W 下行 · S 上行 · 按住 Shift 加速')
  }
  function fromFlight(p,yaw,pitch){
    sim.story=false;sim.phase=5;sim.cycle=false
@@ -144,10 +147,10 @@ export function expedition({world,cam,scene,hint,keys,enter,resetView}){
    }
    if(!nearHall)sim.focus=-1
    if(nearHall&&(sim.phase<3||sim.phase>6.87)){prompt='启动罗摩';run=()=>phase(5)}
-   if(!prompt&&!s.stairs&&s.mode==='walk'&&matchMedia('(pointer:coarse)').matches){prompt='跳跃';run=()=>move.jump()}
+   if(!prompt&&!s.stairs&&s.mode==='walk'&&mobile.matches){prompt='跳跃';run=()=>move.jump()}
    action=run
    if(s.mode==='boat'&&(sim.phase<1.3||sim.phase>6.7)&&!prompt){prompt='解冻海面';run=()=>phase(5);action=run}
-   const label=prompt?prompt+(matchMedia('(pointer:coarse)').matches?'':'　X'):''
+   const label=prompt?prompt+(mobile.matches?'':'　X'):''
    if($('interact').textContent!==label)$('interact').textContent=label
  }
  function view(yaw,pitch){
@@ -162,7 +165,7 @@ export function expedition({world,cam,scene,hint,keys,enter,resetView}){
    }
    view(yaw,pitch)
    const conditions=weather(sim.clock,sim.phase,s.pos,sim.enclosed)
-   move.update(dt,keys,cam.quaternion,sim.clock,U.climate.value)
+   move.update(dt,keys,cam.quaternion,sim.clock,U.climate.value,pad.axes)
    if(s.landed){s.landed=false;resetView(0,.1);hint('已到达北部平原')}
    const [a,r,z]=polar(s.pos),region=cityAt(a,z)
    if(!s.stairs&&(s.mode==='walk'||s.mode==='boat'||r>1.25)){

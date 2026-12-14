@@ -9,6 +9,14 @@ export function acceleration(p,v,period){
  const w=tau/period
  return new V(w*w*p.x+2*w*v.y,w*w*p.y-2*w*v.x,0)
 }
+// Limit combined input without normalizing away partial stick deflection.
+export function movement(keys,pad={x:0,y:0,z:0},flying=true){
+ return new V(
+   +keys.has('d')-keys.has('a')+pad.x,
+   flying?+keys.has('e')-keys.has('q')+pad.y:0,
+   +keys.has('s')-keys.has('w')+pad.z
+ ).clampLength(0,1)
+}
 export function simulate(barriers){
  const groups=new Map()
  for(const b of barriers){
@@ -58,12 +66,11 @@ export function simulate(barriers){
    const [a]=polar(state.pos)
    state.v.addScaledVector(point(a,1,0),-.0052);state.grounded=false
  }
- function update(dt,keys,quat,time,weather){
+ function update(dt,keys,quat,time,weather,pad){
    const {v,pos:p,mode,period,air}=state
-   const moving=k=>Number(keys.has(k))
    const running=keys.has('shift'),foot=mode==='walk',boat=mode==='boat',bike=mode==='bike'
-   const axes=new V(moving('d')-moving('a'),moving('e')-moving('q'),moving('s')-moving('w'))
-   const input=axes.clone().normalize().applyQuaternion(quat)
+   const axes=movement(keys,pad,!foot&&!boat)
+   const input=axes.clone().applyQuaternion(quat)
    if(state.stairs){
      const speed=running?.84:.21,before=state.travel
      state.travel=clamp(state.travel-axes.z*speed*dt,.38,7.996)
@@ -84,7 +91,7 @@ export function simulate(barriers){
        const f=new V(0,0,-1).applyQuaternion(quat)
        f.addScaledVector(normal,-f.dot(normal)).normalize()
        const right=new V().crossVectors(normal,f).normalize()
-       const desired=f.multiplyScalar(-axes.z).addScaledVector(right,axes.x).normalize().multiplyScalar(max)
+       const desired=f.multiplyScalar(-axes.z).addScaledVector(right,axes.x).multiplyScalar(max)
        const linear=v.clone().addScaledVector(normal,-v.dot(normal))
        const drag=boat?2.7:state.grounded?15:.48
        v.addScaledVector(desired.sub(linear),1-Math.exp(-h*drag))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import {gravity,acceleration,simulate} from '../src/motion.js'
+import {gravity,acceleration,simulate,movement} from '../src/motion.js'
 import {cities,point,polar,island} from '../src/atlas.js'
 import {registerHooks} from 'node:module'
 import {readFileSync} from 'node:fs'
@@ -12,6 +12,19 @@ const {world}=await import('../src/world.js')
 const ship=world(new T.Scene())
 const walk=simulate(ship.barriers)
 const keys=new Set(),dt=1/60,heading=new T.Quaternion()
+// Partial deflection must survive both flight and ground-control calculations.
+assert.equal(movement(keys,{x:.3,y:0,z:-.4}).length(),.5)
+assert.ok(Math.abs(movement(new Set(['w','d'])).length()-1)<1e-8)
+assert.equal(movement(new Set(['a','q']),{x:1,y:1,z:0}).length(),0)
+for(const mode of ['fly','walk','boat','bike']){
+ function speed(z){
+   const sim=simulate([])
+   sim.set(mode,mode==='boat'?point(.12,8,21.9):point(0,0,7))
+   sim.update(dt,keys,heading,0,new T.Vector4(),{x:0,y:0,z})
+   return Math.abs(sim.state.v.z)
+ }
+ assert.ok(speed(-1)>0&&Math.abs(speed(-.4)/speed(-1)-.4)<1e-6,mode)
+}
 function seconds(n){
  for(let i=0;i<n*60;i++)walk.update(dt,keys,heading,i*dt,new T.Vector4())
 }

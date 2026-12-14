@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {phases} from './atlas.js'
+import {joystick} from './joystick.js'
+import {movement} from './motion.js'
 import {expedition} from './expedition.js'
 import {world} from './world.js'
 import {ease,clamp,pose,stops,duration,constrain} from './flight.js'
@@ -57,7 +59,9 @@ function boot(){
  window.addEventListener('pointermove',wake)
  window.addEventListener('pointerdown',wake)
  window.addEventListener('keydown',wake)
- const tour=expedition({world:model,cam,scene,hint,keys,
+ const pad=joystick($('touch'))
+ const mobile=matchMedia('(pointer:coarse)')
+ const tour=expedition({world:model,cam,scene,hint,keys,pad,mobile,
    enter(){t=duration;home=playing=free=hidden=false;manual=-100;keys.clear();info()},
    resetView(y,p){yaw=y;pitch=p;zoom=0}
  })
@@ -90,6 +94,8 @@ function boot(){
  }
  function info(){
    wake()
+   if(!sim.active)pad.setFlight(free)
+   else if(hidden)pad.reset()
    ui.classList.toggle('story',sim.story)
    if(!sim.story)ui.classList.remove('ended')
    $('chapterName').textContent=sim.story?'第三章 · 罗摩苏醒':sim.active?'第二章 · 探索罗摩':'第一章 · 进入罗摩'
@@ -107,7 +113,10 @@ function boot(){
    if(sim.active)tour.leave()
    if(home&&n===0)spinStart=spin.rotation.z
    t=stops[n];section=n;free=false;home=isHome;playing=!home;hidden=false;manual=-100
-   keys.clear();yaw=pitch=zoom=0;info();hint(home?'':n===0?'拖动环顾四周 · 空格暂停航行':n===3?'拖动环顾四周 · 按 G 自由飞行':'')
+   keys.clear();yaw=pitch=zoom=0;info()
+   if(home)hint('')
+   else if(mobile.matches)hint(n===0?'拖动画面环顾四周，轻点画面可隐藏或显示操作栏':'')
+   else hint(n===0?'拖动环顾四周 · 空格暂停航行':n===3?'拖动环顾四周 · 按 G 自由飞行':'')
  }
  function togglePlay(){
    if(home||(!free&&t>=duration))return seek(0)
@@ -118,8 +127,8 @@ function boot(){
    if(home)return
    if(t>=42&&!free){tour.fromFlight(cam.position,yaw,pitch-.4);return}
    free=!free;playing=false;keys.clear();velocity.set(0,0,0)
-   if(free){freeTime=t;pos.copy(cam.position);baseRot.copy(cam.quaternion);hint(matchMedia('(pointer: coarse)').matches?'按住方向键移动，拖动画面转向':'WASD 移动 · Q / E 升降 · 按住 Shift 加速',3800)}
-   else hint('已回到航线，按空格继续')
+   if(free){freeTime=t;pos.copy(cam.position);baseRot.copy(cam.quaternion);hint(mobile.matches?'左侧摇杆移动，右侧箭头升降，拖动画面转向':'WASD 移动 · Q / E 升降 · 按住 Shift 加速',3800)}
+   else hint(mobile.matches?'已回到航线，点播放键继续航行':'已回到航线，按空格继续')
    yaw=pitch=0;info()
  }
  function throwLight(){
@@ -143,7 +152,7 @@ function boot(){
    catch{hint('当前浏览器不支持全屏')}
  }
  document.onfullscreenchange=()=>{const full=document.fullscreenElement;$('screen').title=full?'退出全屏':'全屏（F）';icon('screen',full?'exit':'screen')}
- $('help').onclick=()=>{keys.clear();guide.showModal()};$('close').onclick=()=>guide.close()
+ $('help').onclick=()=>{keys.clear();pad.reset();guide.showModal()};$('close').onclick=()=>guide.close()
  guide.onclick=e=>{
    const b=guide.getBoundingClientRect()
    if(e.target===guide&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))guide.close()
@@ -183,10 +192,6 @@ function boot(){
    if(/^[1-4]$/.test(k))seek(+k-1)
  })
  window.onkeyup=e=>keys.delete(e.key.toLowerCase());window.onblur=()=>{keys.clear();velocity.set(0,0,0)}
- for(let b of document.querySelectorAll('#touch button')){
-   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)}
-   b.onlostpointercapture=()=>keys.delete(b.dataset.key)
- }
  let pointers=new Map(),moved=0,tappedQuiet=false
  canvas.onpointerdown=e=>{
    tappedQuiet=ui.classList.contains('quiet')
@@ -209,8 +214,7 @@ function boot(){
  canvas.onpointercancel=e=>pointers.delete(e.pointerId)
  canvas.onwheel=e=>{wake();if(!home)zoom=clamp(zoom+e.deltaY*.033,-45,29)}
  function move(dt){
-   let pressed=k=>+keys.has(k)
-   const step=new V(pressed('d')-pressed('a'),pressed('e')-pressed('q'),pressed('s')-pressed('w')).normalize()
+   const step=movement(keys,pad.axes)
    let speed=pos.z>0?clamp(pos.z*.55,.063,4):pos.z> -1.55?.115:1.25
    const before=pos.clone()
    const target=step.applyQuaternion(cam.quaternion).multiplyScalar(speed*(keys.has('shift')?3:1)*rate)
