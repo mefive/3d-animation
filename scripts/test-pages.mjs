@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import { strict as assert } from 'node:assert'
 import { mkdir } from 'node:fs/promises'
-const prefix = 'https://example.org/sci-fi-scenes/'
+const prefix = 'https://example.org/3d-animation/'
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   args: ['--enable-unsafe-swiftshader']

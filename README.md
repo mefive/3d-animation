@@ -1,6 +1,10 @@
-# 科幻电影可交互场景
+# 3D动画
 
-这是一个使用 npm Workspaces 管理的 Monorepo。每个场景有自己的包名、版本、依赖和发布产物。根项目保持私有，负责统一安装和批量执行命令。
+项目涵盖写实、科幻等不同题材的三维动画和可交互场景。影片与交互场景分开保存，制作偏好和交付约定见 [AGENTS.md](AGENTS.md)。
+
+[在线浏览](https://mefive.github.io/3d-animation/) · [GitHub 仓库](https://github.com/mefive/3d-animation)
+
+本仓库使用 npm Workspaces 管理交互场景。各场景有独立的包名、版本、依赖和发布产物，根项目负责统一安装和批量执行命令。
 
 | 场景 | npm 工作区 | 离线入口 | 说明 |
 | --- | --- | --- | --- |
@@ -11,7 +15,7 @@
 
 ## GitHub Pages 自动部署
 
-1. 在 GitHub 新建空仓库，例如 `sci-fi-scenes`。使用 GitHub Free 时需选公开仓库，所有人都能查看提交的源码和素材。已有本地项目时，新仓库无需初始化 README、许可证或 .gitignore。
+1. 在 GitHub 新建空仓库，例如 `3d-animation`。使用 GitHub Free 时需选公开仓库，所有人都能查看提交的源码和素材。已有本地项目时，新仓库无需初始化 README、许可证或 .gitignore。
 2. 打开仓库的 **Settings → Pages**，将 **Build and deployment → Source** 设为 **GitHub Actions**。本项目已有工作流，无需另选模板。如果空仓库还没有此选项，可先推送代码再设置。
 3. 将本项目连同 `.github/workflows/pages.yml` 推送到该仓库的 `main` 分支。在 **Actions → 发布场景网站** 查看进度和部署网址。若首次推送时尚未启用 Pages，设置好后点 **Run workflow**，选 `main` 重新运行。
 
