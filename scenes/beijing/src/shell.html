@@ -1,0 +1,116 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>北京 · 一九五一年夏</title>
+<style>
+:root{--paper:#fcf8ec;--ink:#253e37;--verm:#a6442c;--line:#dad2bd;--shadow:0 3px 18px #25261d2e,0 1px 3px #34230922;--serif:"Songti SC","STSong",serif}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#e9e0cd;font:14px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;user-select:none}button,input{font:inherit;color:inherit;accent-color:var(--verm)}button{border:none;cursor:pointer;background:none;display:inline-flex;gap:7px;align-items:center;justify-content:center;padding:9px 12px;border-radius:7px;white-space:nowrap;touch-action:manipulation}button:hover{background:#e8e2d1}button:focus-visible{outline:3px solid #d79253}button[aria-pressed=true]{background:var(--ink);color:var(--paper)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}canvas,#labels,#ui,#splash{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas{outline:none;cursor:grab}canvas:active{cursor:grabbing}#ui,#labels{pointer-events:none}#ui>*:not(#labels),#labels button{pointer-events:auto}[hidden]{display:none!important}
+#splash{display:grid;place-content:center;text-align:center;background:var(--paper);font:22px var(--serif);z-index:7}#splash small{font:13px sans-serif;margin-top:18px}
+.paper{position:absolute;background:var(--paper);box-shadow:var(--shadow);border:1px solid #fff9;border-radius:11px}
+#mast{top:21px;left:22px;padding:13px 17px;display:flex;align-items:center;gap:12px;text-align:left}
+#mast strong{font:700 30px/1.05 var(--serif);letter-spacing:3px}#mast .stamp{background:var(--verm);color:#fffae9;font:600 13px/1.12 var(--serif);display:grid;justify-items:center;flex:none;gap:1px;min-width:24px;text-align:center;padding:5px 4px;border-radius:2px}#mast small{font-size:12px;letter-spacing:.8px;display:block;color:#706955;margin-top:4px}
+#tools{right:22px;top:21px;display:flex;padding:4px;gap:3px}
+#compass{right:24px;top:96px;border-radius:50%;width:60px;height:60px;padding:0;background:#fffbedf2}
+#needle{display:flex;flex-direction:column;align-items:center;font:700 11px var(--serif)}#needle:after,#needle:before{content:"";display:block;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:18px solid var(--verm)}#needle:before{display:none}#needle i{order:3;border-left:6px solid transparent;border-right:6px solid transparent;border-top:14px solid #545e50}
+#dock,#travel{left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;padding:6px;bottom:24px}
+#dock button{padding:11px 16px;font-weight:500}
+#travel{bottom:102px;padding:5px 12px;gap:8px}#travel input{width:160px}#travel span{white-space:nowrap;font-size:13px}
+#ui #height{position:absolute;right:24px;top:166px;pointer-events:none;background:#17392fdb;color:#fffcf4;font-size:12px;border-radius:5px;padding:4px 9px;font-variant-numeric:tabular-nums}
+@media(max-width:760px){#ui #height{right:9px;top:130px}}
+#hint{position:absolute;left:22px;bottom:22px;pointer-events:none!important;color:white;text-shadow:0 1px 4px #000,0 1px 8px #222;font-size:12px}
+#labels button{position:absolute;transform:translate(-50%,-100%);color:#fff9ee;background:#183b34ec;border:1px solid #fff9;border-radius:5px;box-shadow:0 2px 6px #181c1c33;padding:3px 9px;font:500 13px/1.55 "PingFang SC",sans-serif;letter-spacing:1px}
+#labels button:after{position:absolute;content:'';bottom:-12px;left:calc(50% - 3px);width:5px;height:5px;border-radius:100%;background:#fffcf3;border:1px solid #33473a;box-shadow:0 -6px 0 -2.6px white}
+#labels button:hover,#labels .on{background:var(--verm)}
+#panel{top:82px;right:22px;width:336px;max-height:calc(100dvh - 190px);overflow:auto;padding:15px 18px;z-index:4}
+h2,h3,p{margin:0}h2{font:700 22px var(--serif)}h3{font-weight:600;font-size:13px;color:var(--verm);margin:15px 0 7px}p{line-height:1.8;margin:9px 0}.top{display:flex;align-items:center;justify-content:space-between}#body .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#body .grid button{border:1px solid var(--line);padding:6px 1px;font-size:13px}#body a{color:var(--ink);text-underline-offset:3px}
+#card{top:111px;left:22px;width:255px;padding:14px 16px}#card p{font-size:13px;color:#605d4c}#card button{padding:3px 4px}#card .go{color:var(--verm)}#card h2{font-size:20px}
+#pad{position:absolute;left:20px;bottom:152px;display:grid;grid-template-columns:repeat(3,39px);gap:3px}#pad button{color:white;background:#193c35cc;padding:9px}#pad button:first-child{grid-column:2}#pad button:nth-child(2){grid-column:1}
+@media(max-width:1110px){#hint{display:none}}
+@media(max-width:760px){#mast{top:11px;left:10px;gap:7px;padding:9px}#mast strong{font-size:21px}#mast small{font-size:10px;letter-spacing:0}#mast .stamp{font-size:11px;min-width:20px;padding:4px 3px}#tools{right:10px;top:11px;padding:2px}#tools button{font-size:0;gap:0;padding:11px 7px}#compass{right:11px;top:73px;width:48px;height:48px}#needle{transform-origin:center}#dock{bottom:14px;max-width:98%;padding:4px}#dock button{font-size:12px;flex-direction:column;gap:3px;padding:8px 9px}#travel{bottom:98px;max-width:97%;padding:4px 8px;gap:2px}#travel input{width:82px;min-width:44px}#travel button{padding:6px}#travel #loop{font-size:12px;padding:4px;color:var(--verm)}#travel:has(#loop:not([hidden])) input{width:55px}#travel:has(#loop:not([hidden])) #track{display:none}#panel{top:71px;right:10px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 174px)}#card{top:78px;left:10px;width:min(235px,70vw);padding:9px 12px}#card p{font-size:12px;line-height:1.5;margin:6px 0}#card h2{font-size:17px}#labels button{font-size:11px;padding:3px 6px}#pad{left:10px}}
+@media(max-width:360px){#mast{gap:5px;padding:7px}#dock button{padding:7px 5px}#tools{right:6px;gap:1px}#tools button{padding:10px 5px}}
+@media(max-height:530px){#dock{bottom:7px}#travel{bottom:76px}#card{display:none}#compass{display:none}#ui #height{top:80px}#pad{bottom:70px}}
+#fast{font-variant-numeric:tabular-nums}
+#fast[aria-expanded=true]{color:var(--paper);background:var(--ink)}
+#fast:after{content:"";width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:translateY(-2px) rotate(45deg);margin-left:1px}
+#fast[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+#speedMenu{top:82px;right:98px;width:268px;max-height:calc(100dvh - 95px);overflow:auto;overscroll-behavior:contain;padding:15px;z-index:6;touch-action:pan-y}
+#speedMenu strong{font:700 18px var(--serif)}
+#speedMenu output{font-size:13px;color:var(--verm)}
+.presets,.steps{display:grid;gap:7px;margin-top:12px;grid-template-columns:repeat(3,1fr)}
+#speedMenu button,.steps label{border:1px solid var(--line);border-radius:7px;height:40px;font-variant-numeric:tabular-nums}
+#speedMenu button[aria-pressed=true]{border-color:var(--ink)}
+#speedMenu button:disabled{opacity:.45;cursor:default}
+.steps{grid-template-columns:44px 1fr 44px}
+.steps button{font-size:22px;line-height:1}
+.steps label{display:flex;align-items:center;justify-content:center;background:#fffdf7}
+.steps label:focus-within{outline:2px solid var(--verm)}
+.steps input{width:76px;font-size:16px;text-align:center;appearance:textfield;background:transparent;outline:0;border:0;user-select:text}
+.steps input::-webkit-inner-spin-button,.steps input::-webkit-outer-spin-button{appearance:none}
+#speedMenu small{display:block;color:#6a685e;margin-top:10px}
+#ui #touch{position:absolute;right:24px;bottom:calc(50% - 50px);pointer-events:none}
+#touch button{display:grid;place-items:center;width:46px;height:46px;touch-action:none;pointer-events:auto;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;border-radius:50%;padding:0;box-shadow:var(--shadow);background:var(--paper);border:1px solid #fff9}
+#touch button>*{pointer-events:none}
+#touch #stick{display:none}
+#lift{display:grid;gap:9px}
+#lift button:last-child svg{transform:rotate(180deg)}
+#touch button.held,#touch button:active{background:var(--ink);color:var(--paper)}
+@media (hover:hover){#touch button:hover:not(.held){background:#ede5d0}}
+@media(max-width:760px){
+ #fast:after{display:none}
+ #ui:has(#speedMenu:not([hidden])) #compass{visibility:hidden}
+ #speedMenu{right:10px;top:82px;max-height:calc(100dvh - 92px)}
+ #ui #touch{right:11px}
+}
+@media(pointer:coarse),(max-width:760px){
+ #ui #pad{display:none}
+ #ui #touch{display:flex;align-items:center;justify-content:space-between;left:max(5vw,env(safe-area-inset-left));right:max(5vw,env(safe-area-inset-right));bottom:calc(160px + env(safe-area-inset-bottom))}
+ #touch button{background:#173b34ac;color:var(--paper);border:1px solid #fffcdfab}
+ #touch #stick{display:grid;grid-template-columns:100%;grid-template-rows:100%;width:clamp(92px,26vw,108px);height:auto;aspect-ratio:1;box-shadow:inset 0 0 20px #03091240}
+ #stick i{display:block;width:38%;aspect-ratio:1;border-radius:50%;background:#fff9e3de;box-shadow:0 2px 9px #0005}
+ #touch button.held{background:#183b35ed;border-color:var(--paper)}
+ #stick.held i{background:#fff9e3}
+ #hint{display:none}
+}
+@media(max-height:530px){
+ #ui #touch{bottom:calc(84px + env(safe-area-inset-bottom))}
+ #touch #stick{width:88px}
+ #ui #height{top:76px}
+ #travel #track{display:none}
+}
+</style></head>
+<body><canvas id="view" tabindex="0" aria-label="1951 年北京城三维场景"></canvas>
+<div id="ui">
+<div id="labels"></div>
+<button class="paper" id="mast" title="查看史料说明"><span class="stamp"><span>京</span><span>城</span></span><span><strong>北京</strong><small>1951 年夏 · 复原草模</small></span></button>
+<div class="paper" id="tools"><button id="places" data-i="pin" title="地点">地点</button><button id="blocks" data-i="city" title="显示或隐藏普通街区" aria-pressed="true">街区</button><button id="names" data-i="tag" title="地名" aria-pressed="true">地名</button><button id="fast" data-i="fast" aria-expanded="false" aria-controls="speedMenu">移动 <span>4×</span></button><button id="help" data-i="info" title="操作与史料">说明</button></div>
+<button class="paper" id="compass" title="朝北"><span id="needle">北<i></i></span></button>
+<output id="height" hidden></output>
+<div id="hint">拖动环顾 · 滚轮升降<br>右键平移 · H 隐藏界面</div>
+<nav class="paper" id="dock">
+<button data-mode="city" data-i="city">全城</button><button data-mode="axis" data-i="axis">中轴线</button><button data-mode="wall" data-i="wall">城墙巡游</button><button data-mode="walk" data-i="walk">前门街景</button><button data-mode="fly" data-i="fly">自由飞行</button>
+</nav>
+<div id="travel" class="paper" hidden><button id="play" title="播放或暂停"></button><button id="loop" hidden title="切换巡游路线">全城外圈</button><span id="track"></span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="进度"><button id="rate">1×</button><button id="stop" title="停在这里" data-i="stop"></button></div>
+<div id="pad" hidden><button data-key="w" data-i="up"></button><button data-key="a" data-i="left"></button><button data-key="s" data-i="down"></button><button data-key="d" data-i="right"></button></div>
+<div id="touch">
+ <button id="stick" aria-label="移动摇杆"><i></i></button>
+ <div id="lift">
+  <button data-lift="1" aria-label="上升"><svg viewBox="0 0 24 24"><path d="m5 13 7-7 7 7M12 6v14"/></svg></button>
+  <button data-lift="-1" aria-label="下降"><svg viewBox="0 0 24 24"><path d="m5 13 7-7 7 7M12 6v14"/></svg></button>
+ </div>
+</div>
+<section id="speedMenu" class="paper" aria-label="移动速度" hidden>
+ <div class="top"><strong>移动速度</strong><output aria-live="polite"></output></div>
+ <div class="presets">
+  <button data-multiple="0.25">0.25×</button><button data-multiple="1">1×</button><button data-multiple="2">2×</button>
+  <button data-multiple="4">4×</button><button data-multiple="8">8×</button><button data-multiple="16">16×</button>
+ </div>
+ <div class="steps">
+  <button data-step="-1" aria-label="降低移动速度">−</button>
+  <label><input aria-label="自定义移动倍速" type="number" min="0.125" max="128" step="any" inputmode="decimal">×</label>
+  <button data-step="1" aria-label="提高移动速度">+</button>
+ </div>
+ <small>仅调整手动移动速度，巡游倍速不变。</small>
+</section>
+<aside class="paper" id="panel" hidden><div class="top"><h2 id="pt"></h2><button id="close" data-i="close" title="关闭"></button></div><div id="body"></div></aside>
+<aside class="paper" id="card" hidden><div class="top"><h2 id="ct"></h2><button id="dismiss" data-i="close" title="关闭"></button></div><p id="desc"></p><button id="near" class="go">靠近查看 →</button></aside>
+</div><div id="splash">北京 · 1951<small>正在生成城墙和街区…</small></div>
+<script>/* bundled */</script></body></html>

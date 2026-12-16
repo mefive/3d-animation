@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五十年代的北京 · 街景与地图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf7ef;color:#243833;font:15px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}button,select{font:inherit;color:inherit;cursor:pointer;background:#fffdf7;border:1px solid #d6d4c7;border-radius:6px;padding:6px 13px}button:hover,select:hover{background:#ece6d8}a{color:#1e645a;text-underline-offset:3px}header,.row,nav{display:flex;align-items:center;gap:8px}header{height:72px;background:#163e39;color:#f9f3e4;padding:0 24px;justify-content:space-between}h1,h2,h3{font-family:"Songti SC","SimSun",serif;margin:0;line-height:1.4}h1{font-size:25px;letter-spacing:.05em}header button{background:none;border-color:#62807a;font-size:14px}header button:hover{background:#31554f}header small{margin-left:12px;color:#cdcbb1;font-size:13px}
+main{height:calc(100dvh - 72px);display:grid;grid-template-columns:clamp(350px,32vw,470px) 1fr}aside{position:relative;overflow:auto;border-right:1px solid #a09c80}nav{position:sticky;top:0;z-index:2;padding:17px 22px;background:#faf7ef;border-bottom:1px solid #ddd6c8}nav select{flex:1;width:50%;font-weight:600}article{padding:17px 23px 28px}p{margin:8px 0 15px}figure{margin:0}figure button{padding:0;border:0;display:block;width:100%;background:#202420;overflow:hidden;border-radius:4px;cursor:zoom-in}figure img{display:block;width:100%;height:clamp(186px,30vh,340px);object-fit:contain}figcaption{font-size:14px;margin:9px 0 11px;line-height:1.55}b{color:#a3432b}#strip{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding:2px}#strip button{padding:2px;flex-shrink:0}#strip img{display:block;width:57px;height:43px;object-fit:cover;border-radius:3px}button[aria-pressed=true]{outline:2px solid #ad432b;outline-offset:-1px}#refs{font-size:13px;display:grid;gap:5px}footer{font-size:12px;color:#6a7068;margin:18px 0;border-top:1px solid #d4d3c1;padding-top:11px}
+#map{position:relative;overflow:hidden;background:#ddd4b9;isolation:isolate}#stage{position:absolute;inset:0;touch-action:none;cursor:grab;overflow:hidden}#stage:active{cursor:grabbing}#scan{position:absolute;transform-origin:0 0;max-width:none;width:6067px;height:8881px;pointer-events:none}#pins button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;width:30px;height:30px;padding:0;background:#204d46;color:white;border:2px solid #fff8e9;box-shadow:0 1px 5px #0007;font:bold 13px Georgia}#pins button.active,#pins button:hover{background:#b2432b;z-index:1;box-shadow:0 0 0 4px #aa432c50}#pins button:hover:after{content:attr(title);position:absolute;top:32px;left:50%;transform:translateX(-50%);background:#153c35;padding:7px;white-space:nowrap;border-radius:3px}
+.tools,.credit{position:absolute;background:#fffcf2f7;padding:6px;border-radius:7px;box-shadow:0 2px 12px #342b1233}.tools{top:16px;right:16px;gap:4px}.tools button{border:0;background:none;padding:4px 10px;font-size:14px}.tools button:hover{background:#ede7d8}.credit{bottom:12px;left:12px;padding:6px 10px;font-size:12px;pointer-events:none}
+dialog{border:0;border-radius:10px;width:min(1100px,94vw);background:#faf7ef;color:inherit;padding:20px 24px;max-height:93dvh}dialog::backdrop{background:#102824c9}dialog .row{justify-content:space-between;margin-bottom:12px}#big{text-align:center;background:#202521;color:white}#big img{display:block;max-height:68vh;max-width:100%;margin:auto}#big .row{justify-content:space-between;margin:10px 0 0}#big button{color:#23433c}#library a{display:block;padding:6px 0}#library{columns:2;font-size:14px}#pairs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.tiles{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8px}.tiles img{display:block;width:100%}#pairs select{width:100%}summary{cursor:pointer}dialog h2{font-size:22px}
+@media(max-width:760px){header{padding:0 10px;height:55px}header button{font-size:12px;padding:5px 7px}h1{font-size:18px}header small{display:none}main{height:auto;display:flex;flex-direction:column-reverse}#map{height:43dvh}aside{overflow:visible}article{padding:12px 16px}nav{padding:10px 15px}.tools{right:6px;top:6px;padding:3px}.tools button{padding:3px 7px;font-size:13px}.credit{left:6px;bottom:5px;font-size:10px}#library{columns:1}dialog{padding:14px}#pairs{gap:5px}#pairs select{font-size:12px;padding:4px}#big .row{font-size:12px}#big button{flex-shrink:0}}
+</style>
+<header><div class="row"><h1>五十年代的北京</h1><small>街景与地图　1950 — 1956</small></div><div class="row"><button onclick="openDialog('compare')">四图对照</button><button onclick="openDialog('sources')">资料来源</button></div></header>
+<main>
+<aside><nav><button aria-label="上一处" id="prev">←</button><select id="place" aria-label="地点"></select><button aria-label="下一处" id="next">→</button></nav>
+<article><figure><button id="enlarge" aria-label="放大照片"><img id="photo" alt=""></button><figcaption id="caption"></figcaption></figure><div id="strip"></div>
+<h3>复原参考</h3><p id="note"></p><div id="refs"></div>
+<footer>照片年份和地点沿用图集标注，部分尚待核实。地图上的编号表示查阅范围，不代表拍摄机位。选中照片可放大查看。</footer></article></aside>
+<section id="map"><div id="stage"><img id="scan" alt="1950 年北京市街道详图" src="artifacts/beijing1950.jpg"><div id="pins"></div></div>
+<div class="tools row"><button id="minus" aria-label="缩小">－</button><button id="plus" aria-label="放大">＋</button><button id="all">全图</button><button id="focus">定位</button><button id="legend">图例</button><button id="hide">隐藏编号</button></div>
+<div class="credit">《北京市街道详图》　1950 年 1 月　·　可拖动、缩放</div></section>
+</main>
+<dialog id="big"><div class="row"><span id="largeTitle"></span><button onclick="this.closest('dialog').close()">关闭</button></div><img id="full" alt=""><div class="row"><button id="back">上一张</button><span id="number"></span><button id="forth">下一张</button></div></dialog>
+<dialog id="compare"><div class="row"><h2>天安门至前门</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
+<p>两侧可切换图层。先找正阳门，再顺着铁路、护城河和电车线看路口。相同地图范围内，城楼位置仍有偏移，不能用图层之间的距离推算建筑迁移。</p>
+<div id="pairs"></div><footer>图源为中央研究院「北京百年历史地图」。年份按图层编号列出，A1949 的确切出版时间待核。不同图层的图例不能混用。</footer></dialog>
+<dialog id="sources"><div class="row"><h2>资料来源</h2><button onclick="this.closest('dialog').close()">关闭</button></div>
+<p>底图由郑奇影、杨柏如编制，亚光舆地学社出版。图上的红虚线表示电车路，红实线带空心站点表示公共汽车路。地图只用来查街名、路口和相对位置。</p>
+<p><a href="artifacts/walls.pdf#page=92" target="_blank">城楼测量与城墙豁口 · 第 86–90 页</a>　<a href="artifacts/bridge.pdf#page=25" target="_blank">正阳桥档案与复原图 · 第 20–25 页</a></p>
+<p>本地收录 64 张照片，按 25 处地点编排。图集中的推测与回忆需另行查证。以下链接需联网访问。</p><div id="library"></div></dialog>
+<script src="sources.js"></script><script src="photos.js"></script><script src="places.js"></script>
+<script>
+const $=s=>document.getElementById(s),stage=$('stage'),pins=$('pins'),select=$('place');
+const openDialog=s=>$(s).showModal(),pad=n=>String(n+1).padStart(2,'0');
+function link(k){let a=document.createElement('a');a.textContent=sources[k][0]+' ↗';a.href=sources[k][1];a.target='_blank';a.rel='noopener';return a}
+Object.keys(sources).forEach(k=>$('library').append(link(k)));
+let idx=0,j=0,cx,cy,scale;
+function draw(){
+ const dx=stage.clientWidth/2-cx*scale,dy=stage.clientHeight/2-cy*scale;
+ $('scan').style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';
+ places.forEach((p,i)=>{let b=pins.children[i];b.style.left=dx+p[1]*scale+'px';b.style.top=dy+p[2]*scale+'px';b.classList.toggle('active',idx===i)})
+}
+function fit(x,y,w,h){cx=x;cy=y;scale=Math.min(stage.clientWidth/w,stage.clientHeight/h);draw()}
+function locate(){let [,x,y,w]=places[idx];fit(x,y,w,w*.77)}
+function zoom(f,x=stage.clientWidth/2,y=stage.clientHeight/2){
+ let s=Math.min(3,Math.max(.037,scale*f));
+ cx+=(x-stage.clientWidth/2)*(1/scale-1/s);cy+=(y-stage.clientHeight/2)*(1/scale-1/s);scale=s;draw()
+}
+function showPhoto(n){
+ let items=places[idx][6];j=(n+items.length)%items.length;
+ let [id,label]=items[j],[file,key,,year]=photos[id];
+ $('photo').src=$('full').src=file;$('photo').alt=$('full').alt=label;
+ $('caption').innerHTML='<b>'+year+' 年</b>　'+label;$('largeTitle').textContent=year+' 年　'+label;
+ $('number').textContent=(j+1)+' / '+items.length;
+ for(let s of ['back','forth'])$(s).disabled=items.length<2;
+ Array.from($('strip').children).forEach((b,i)=>b.setAttribute('aria-pressed',j===i));
+ let b=$('strip').children[j];$('strip').scrollLeft=b.offsetLeft-100;
+ $('refs').replaceChildren(...[key,...places[idx][5].split(' ')].map(link))
+}
+function choose(n){
+ idx=(n+places.length)%places.length;select.selectedIndex=idx;let p=places[idx];
+ $('note').textContent=p[4];$('strip').replaceChildren();$('strip').style.display=p[6].length>1?'flex':'none';
+ p[6].forEach(([id,label],k)=>{let b=document.createElement('button'),im=new Image();im.src=photos[id][0];im.alt=label;b.title=photos[id][3]+' '+label;b.append(im);b.onclick=()=>showPhoto(k);$('strip').append(b)});
+ showPhoto(0);locate();document.querySelector('aside').scrollTop=0
+}
+places.forEach((p,i)=>{select.add(new Option(pad(i)+'　'+p[0],i));let b=document.createElement('button');b.textContent=pad(i);b.title=p[0];b.setAttribute('aria-label',p[0]);b.onclick=()=>choose(i);pins.append(b)});
+select.onchange=()=>choose(select.selectedIndex);$('prev').onclick=()=>choose(idx-1);$('next').onclick=()=>choose(idx+1);
+$('enlarge').onclick=()=>openDialog('big');$('back').onclick=()=>showPhoto(j-1);$('forth').onclick=()=>showPhoto(j+1);
+$('big').onkeydown=e=>{if(e.key==='ArrowLeft')showPhoto(j-1);if(e.key==='ArrowRight')showPhoto(j+1)};
+$('minus').onclick=()=>zoom(.7);$('plus').onclick=()=>zoom(1.45);$('focus').onclick=locate;
+$('all').onclick=()=>fit(3033,4440,6067,8881);$('legend').onclick=()=>fit(2970,8210,1480,950);
+$('hide').onclick=()=>{pins.hidden=!pins.hidden;$('hide').textContent=pins.hidden?'显示编号':'隐藏编号'};
+stage.onwheel=e=>{e.preventDefault();let r=stage.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)};
+let pointers=new Map(),dist=()=>{let [a,b]=pointers.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
+stage.onpointerdown=e=>{if(e.target.closest('button'))return;stage.setPointerCapture(e.pointerId);pointers.set(e.pointerId,e)};
+stage.onpointermove=e=>{let last=pointers.get(e.pointerId);if(!last)return;
+ if(pointers.size===2){let d=dist();pointers.set(e.pointerId,e);if(d>0)zoom(dist()/d)}
+ else{cx=Math.max(0,Math.min(6067,cx-(e.clientX-last.clientX)/scale));cy=Math.max(0,Math.min(8881,cy-(e.clientY-last.clientY)/scale));pointers.set(e.pointerId,e);draw()}};
+stage.onlostpointercapture=stage.onpointercancel=stage.onpointerup=e=>pointers.delete(e.pointerId);
+const layers=[['Peking_1937','1937　实测北平市内外城地形图'],['Beijing_10K_1947','1947　北京内外城详图'],['Beijing_A1949','A1949　北京市城区主要街道图'],['Beijing_20K_1950','1950　北京市街道详图']];
+for(let m of [0,3]){
+ let div=document.createElement('div'),menu=document.createElement('select'),tiles=document.createElement('div');
+ tiles.className='tiles';menu.setAttribute('aria-label',m?'右图':'左图');layers.forEach(([k,t])=>menu.add(new Option(t,k)));menu.selectedIndex=m;
+ menu.onchange=()=>{tiles.replaceChildren();for(let y=24832;y<24836;y++)for(let x=53955;x<53958;x++){let im=new Image();im.alt='';im.src='artifacts/tiles/'+menu.value+'_'+x+'_'+y+(menu.selectedIndex?'.png':'.jpg');tiles.append(im)}};
+ menu.onchange();div.append(menu,tiles);$('pairs').append(div)
+}
+choose(0);window.onresize=locate;
+</script></html>
