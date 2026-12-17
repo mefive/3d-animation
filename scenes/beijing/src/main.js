@@ -1,3 +1,10 @@
+import {canals} from './water.js'
+import {ambience} from './ambience.js'
+import {streetLife} from './life.js'
+import qianmenKit from '../assets/beijing.glb'
+import wallsKit from '../assets/walls.glb'
+import cityKit from '../assets/district.glb'
+import {loadKit,placeModels,modelInfo} from './models.js'
 import * as T from 'three'
 import {joystick} from '../../rama/src/joystick.js'
 import {speedMenu} from './speed.js'
@@ -20,6 +27,8 @@ const paths={
  left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',close:'M5 5l14 14M19 5 5 19',stop:'M5 5h14v14H5z',play:'M6 4v16l13-8Z',pause:'M8 5v14M16 5v14'}
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>'
 for(let b of document.querySelectorAll('[data-i]'))b.insertAdjacentHTML('afterbegin',icon(b.dataset.i))
+async function startWorld(){
+await loadKit(qianmenKit,cityKit,wallsKit)
 const canvas=$('view')
 let renderer
 try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance'})}
@@ -39,13 +48,25 @@ const sky=new T.Mesh(new T.SphereGeometry(16000,48,24),new T.ShaderMaterial({
  fragmentShader:`varying vec3 v;
  void main(){vec3 n=normalize(v);float t=smoothstep(-.02,.48,n.y);
  vec3 c=mix(vec3(.84,.82,.71),vec3(.25,.52,.66),sqrt(t));
+ vec2 p=n.xz/max(n.y+.025,.035)*3.;
+ float cloud=0.,wt=.49;
+ for(int j=0;j<5;j++){
+  vec2 u=floor(p),r=fract(p);r=r*r*(3.-2.*r);
+  vec4 a=fract(sin(vec4(dot(u,vec2(13.31,76.32)))+vec4(0.,13.31,76.32,89.63))*14275.58);
+  cloud+=mix(mix(a.x,a.y,r.x),mix(a.z,a.w,r.x),r.y)*wt;
+  p=mat2(1.56,1.16,-1.16,1.56)*p+4.215;wt*=.52;
+ }
+ c=mix(c,vec3(.924,.922,.874),smoothstep(.48,.76,cloud)*smoothstep(.08,.32,n.y)*.64);
+ c+=vec3(.13,.09,.035)*pow(max(dot(n,normalize(vec3(.95,.87,.46))),0.),8.);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`
 }))
 scene.add(sky)
 const count=terrain(scene);fortifications();landmarks()
-const updateLOD=flush(scene)
+const updateLOD=flush(scene),updateModels=placeModels(scene)
+const life=streetLife(scene),sound=ambience(),waterClock=canals(scene)
+let streetTime=0,lifeFrame=-1
 let infill=true
 $('blocks').onclick=()=>{
  infill=!infill
@@ -57,17 +78,17 @@ const notes=[
  '1915 年已拆去瓮城和闸楼。城楼通高 43.65 米，南侧箭楼通高 35.37 米。',
  '城楼还在，箭楼已经不存。城门西侧另辟了通道。','城外有护城河和铁路。城门附近的轨道按旧图示意。','城楼尚在，箭楼已毁，台座仍存。城楼在 1951 年 9 月开始修缮。',
  '城楼和箭楼都在，城台高 12.6 米。同年 10 月起修缮。','城台上已经没有城楼，箭楼仍在。1955 年拆去城台。',
- '城楼、瓮城、箭楼仍在。南侧通道的位置为近似值。','有城楼，已无箭楼。北侧闸楼尚未细化。',
- '保留城楼，箭楼已经不存。东侧豁口尚未开辟。','当年冬季才拆除瓮城。这里保留拆改前的格局。',
+ '城楼、瓮城、箭楼仍在。城台宽 40.9 米、高 10.75 米。南侧通道暂按老图估算。','有城楼，已无箭楼。北侧闸楼仅示意位置。',
+ '保留城楼，箭楼已经不存。东侧豁口尚未开辟。','城楼连台高约 26.3 米。按孔庆普的记录，保留当年冬季拆改前的瓮城。',
  '城楼尚在，箭楼已塌大半，残损部分未细化。','两座楼仍在，1954 年才拆除城楼和瓮城。',
- '两楼均受损。城台高 7.15 米，楼体仅示意位置。','关于城楼毁坏时间有不同记载，先只表现城台。','小型城门，1951 年 12 月才拆除瓮城。','城楼与箭楼都比较小。1952 年才开始拆除。']
+ '两楼均受损。城台高 7.15 米，楼体仅示意位置。','关于城楼毁坏时间有不同记载，先只表现城台。','方形门洞。东便门瓮城按孔庆普记录保留到 1951 年 12 月，另有不同说法。','城楼与箭楼都比较小。1952 年才开始拆除。']
 const locations=[
  ['正阳门',663,967,520,notes[0]],['故宫',663,654,1550,'紫禁城南北约 961 米，东西约 753 米。三大殿、后三宫和午门按组群表现，院落为简化布局。'],
- ['天坛',803,1248,490,'祈年殿、圜丘和斋宫分别定位。首版先核对屋顶和台基的轮廓。'],
+ ['天坛',803,1248,490,'祈年殿、圜丘和斋宫分别定位。目前主要呈现屋顶和台基的轮廓。'],
  ['钟鼓楼',666,260,630,'站在中轴线北端，钟楼在北，鼓楼在南。'],
  ['天安门',663,817,640,'1951 年仍有长安左右门、中华门。人民英雄纪念碑尚未正式动工。'],
  ['北海',589,519,950,'琼华岛与白塔。水岸按历史图概括，岛上的寺院只做体量。'],
- ['前门大街',663,1004,265,'按 1951 年南北两个视角布置电车轨道和铺面。门面宽度及颜色为推测，未补写店名。'],
+ ['前门大街',663,1004,265,'按 1951 年南北两个视角布置电车轨道和铺面。门面宽度和配色为估计。庆林春店名据老照片，其他店铺未补写名称。'],
  ['西单',427,825,650,'路口以西仍是两条旧街。西单到复兴门的新路在 1956 年底才完工。'],
  ['东单',869,835,640,'向西通往王府井南口。东侧仍按旧街走向示意。'],
  ['景山',663,533,680,'五座亭子沿山脊展开。山体和植被采用概略高度。'],
@@ -140,7 +161,7 @@ function renderPins(){
   if(eye.y<650&&eye.distanceTo(pt)>1750)continue
   pt.project(cam)
   let x=(pt.x+1)*W/2,y=(1-pt.y)*H/2-12,w=n.length*7+13
-  if(pt.z>1||pt.z< -1||x<w||x>W-w||y<45||y>H-74||x<210&&y<127||x+w>W-(W<=760?205:485)&&y<(W<=760?94:106))continue
+  if(pt.z>1||pt.z< -1||x<w||x>W-w||y<45||y>H-74||x<210&&y<127||x+w>W-(W<=760?208:490)&&y<(W<=760?94:106))continue
   if(x+w>W-117&&y<(W<=760?183:225))continue
   if(placed.some(([a,b,r])=>Math.abs(y-b)<39&&Math.abs(x-a)<r+w+3))continue
   placed.push([x,y,w]);b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px';b.className=selected===i?'on':'';b.hidden=false
@@ -168,6 +189,11 @@ function draw(){
   s.updateProjectionMatrix();sun.position.set(.95,.87,.46).multiplyScalar(span*1.3).add(c);sun.target.position.copy(c)
   sun.shadow.bias=-.00008;renderer.shadowMap.needsUpdate=true
  }
+ waterClock(streetTime)
+ life.generate(cam,streetTime)
+ lifeFrame=streetTime
+ if(sound.active()){const {closest,people}=life.stats();sound.update(cam,closest,people)}
+ if(updateModels(cam,infill)||life.active()&&eye.y<240)renderer.shadowMap.needsUpdate=true
  updateLOD(cam,infill);renderer.render(scene,cam)
  $('needle').style.transform='rotate('+nav.yaw+'rad)'
  renderPins();dirty=false
@@ -211,7 +237,7 @@ function travel(){
   let nearest=gates.reduce((a,b)=>Math.hypot(X(b[1])-p.x,Z(b[2])-p.z)<Math.hypot(X(a[1])-p.x,Z(a[2])-p.z)?b:a)
   $('track').textContent=nearest[0]+'一带'
  }else if(mode==='walk'){
-  eye.set(1.15,2.14,lerp(Z(1022),Z(987.7),progress));nav.yaw=0;nav.pitch=-.066-.135*T.MathUtils.smoothstep(progress,.64,1)
+  eye.set(0,2.14,lerp(Z(1022),Z(987.7),progress));nav.yaw=0;nav.pitch=-.066-.135*T.MathUtils.smoothstep(progress,.64,1)
   $('track').textContent=progress<.65?'前门大街':'正阳桥'
  }
  $('seek').value=Math.round(progress*1000);dirty=true
@@ -229,6 +255,15 @@ $('rate').onclick=()=>{speed=speed===4?.5:speed*2;$('rate').textContent=speed+'�
 $('names').onclick=()=>{$('names').setAttribute('aria-pressed',labels=!labels);dirty=true}
 $('dismiss').onclick=()=>{$('card').hidden=true;dirty=true}
 $('close').onclick=()=>{$('panel').hidden=true}
+function toggleSound(){
+ const active=sound.toggle()
+ const button=$('audioToggle')
+ if(button){
+  button.textContent=active?'关闭环境音':'开启环境音'
+  button.setAttribute('aria-pressed',active)
+ }
+ dirty=true
+}
 function panel(title){
  if(!$('panel').hidden&&$('pt').textContent===title){$('panel').hidden=true;return false}
  $('panel').hidden=false;$('card').hidden=true;$('pt').textContent=title;$('body').replaceChildren();$('panel').scrollTop=0;return true
@@ -243,12 +278,14 @@ $('places').onclick=()=>{
 $('mast').onclick=$('help').onclick=()=>{
  if(!panel('游览说明'))return
  $('body').innerHTML=`<h3>1951 年夏 · 复原草模</h3><p>本版用于核对北京内外城的空间布局。街道以主要路口为准，少数连接段、豁口和桥位为近似。城外只有少量延伸，未覆盖今天二环内的全部地块。</p>
- <p>城门按留存情况区分。点击“街区”可隐藏批量生成的院落和树木。地标、店面、色彩和水岸均为草模。街景可自由移动，暂未限制穿墙。</p>
+ <p>城门按留存情况区分。点击“街区”可隐藏批量生成的院落和树木。前门建筑依据老照片及文献建模。门店、院落和人车为示意，其他地标仍在细化。街景可自由移动，暂未限制穿墙。</p>
+ <h3>街市环境音</h3><button id="audioToggle" aria-pressed="${sound.active()}">${sound.active()?'关闭环境音':'开启环境音'}</button>　按 M 切换
  <h3>怎样游览</h3><p>按住左键拖动，原地环顾四周。向前滚动鼠标滚轮，镜头靠近并降低。向后滚动，镜头拉远并升高。右键拖动平移。触屏可用双指移动或缩放。点击地名查看，点罗盘朝北。</p>
  <p>中轴线和城墙巡游可拖动进度条。巡游时点击“全城外圈”可以切换为绕内城一圈。点击方框转为自由飞行。前门街景可播放步行路线，也可自行移动。</p>
  <p>按方向键或 WASD 移动，Q 降低，E 升高，点击顶部的移动倍速选择档位，也可用加减按钮微调或直接输入。F 切换常速与上次选择的倍速，按住 Shift 临时加速。触屏用左侧摇杆移动，按住右侧箭头升降。H 隐藏界面，Esc 回到全城。</p>
  <h3>历史资料 · 需联网</h3>
  <p><a target="_blank" rel="noopener" href="https://gis.sinica.edu.tw/beijing/">1937 年实测北平市内外城地形图</a><br><a target="_blank" rel="noopener" href="https://www.loc.gov/item/2006458556/">1950 年北京市街道详图</a><br><a target="_blank" rel="noopener" href="https://wwj.beijing.gov.cn/bjww/resource/cms/article/bjww_362762/10853221/2020082409102444613.pdf#page=87">孔庆普的城墙、城楼修缮与拆除记录</a><br><a target="_blank" rel="noopener" href="https://www.thepaper.cn/newsDetail_forward_9033446">五十年代街景照片</a></p>`
+ $('audioToggle').onclick=toggleSound
 }
 function take(moving=false){
  anim=null;overview=false
@@ -336,6 +373,7 @@ onkeydown=e=>{
  if($('speedMenu').contains(e.target)&&(e.target.tagName==='INPUT'||k===' '||k==='enter'))return
  if(!e.repeat){
   if(k==='f')pacing.toggle()
+  if(k==='m')toggleSound()
   if(k==='1')start('city')
   if(k==='2')go(6)
   if(k==='3')start('walk')
@@ -370,7 +408,10 @@ function tick(t){
  }
  if(nav.advance(dt))dirty=true
  if(!anim&&!running&&nav.fly(dt,key,controls.axes))dirty=true
- if(dirty)draw()
+ if(!document.hidden){
+  streetTime+=dt
+  if(dirty||life.active()&&streetTime-lifeFrame>=1/(W<760?22:30)-.001||eye.y<120&&streetTime-lifeFrame>.066||sound.active()&&streetTime-lifeFrame>.25)draw()
+ }
  requestAnimationFrame(tick)
 }
 start('city');resize();window.onresize=resize;draw();$('splash').hidden=true;requestAnimationFrame(tick)
@@ -382,5 +423,12 @@ if(location.hash==='#test')window.sample=(m,p=0)=>{
  if(typeof m==='number'){go(m);if(anim){nav.set(anim.end);anim=null}}
  else if(m){start(m);if(![ 'city','fly'].includes(m)){progress=p;travel();play(false)}}
  draw()
- return {mode,count,axes:{...controls.axes},moveSpeed:nav.moveSpeed,fov:cam.fov,yaw:nav.yaw,pitch:nav.pitch,pending:nav.pending,eye:eye.toArray(),direction:cam.getWorldDirection(look).toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,labels:pins.filter(b=>!b.hidden).length}
+ return {mode,count,life:life.stats(),audio:sound.active(),models:Object.keys(modelInfo()).length,axes:{...controls.axes},moveSpeed:nav.moveSpeed,fov:cam.fov,yaw:nav.yaw,pitch:nav.pitch,pending:nav.pending,eye:eye.toArray(),direction:cam.getWorldDirection(look).toArray(),calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,labels:pins.filter(b=>!b.hidden).length}
 }
+
+}
+startWorld().catch(e=>{
+ console.error(e)
+ $('splash').hidden=false
+ $('splash').textContent='模型加载失败，请使用新版浏览器打开完整的离线文件。'
+})

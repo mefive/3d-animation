@@ -64,13 +64,17 @@ function crest(cap){
  s.closePath()
  return new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}).translate(0,0,-.5)
 }
+const ramp=shape((q,t)=>{
+ const a=[-.5,0,.5],b=[.5,0,.5],c=[.5,0,-.5],d=[-.5,0,-.5],e=[-.5,1,.5],f=[-.5,1,-.5]
+ q(e,b,c,f);q(a,e,f,d);t(a,b,e);t(c,d,f)
+})
 const boxGeo=new T.BoxGeometry()
 const treeGeo=new T.DodecahedronGeometry(.56,0)
 const round=new T.CylinderGeometry(.5,.5,1,24)
 const conic=new T.CylinderGeometry(.08,.5,1,28)
 const dot=new T.PlaneGeometry().rotateX(-PI/2)
 const r=roof(),p=roof(0,.32)
-const geo={crest:crest(false),crestCap:crest(true),shopRoof:house,box:boxGeo,roof:r,pavilion:p,cone:conic,round,arch:arch(),house,tree:treeGeo,dot,
+const geo={ramp,crest:crest(false),crestCap:crest(true),shopRoof:house,box:boxGeo,roof:r,pavilion:p,cone:conic,round,arch:arch(),house,tree:treeGeo,dot,
  filler:boxGeo,detail:boxGeo,tooth:boxGeo,trunk:boxGeo,home:boxGeo,field:dot}
 const batches=new Map(),tmp=new T.Object3D(),rgb=new T.Color()
 const m=finish(new T.MeshLambertMaterial({side:T.DoubleSide}))

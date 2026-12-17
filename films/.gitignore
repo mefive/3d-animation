@@ -1,0 +1,5 @@
+# 北京项目的成片保存在本机，文件指纹见 SHA256SUMS。
+/beijing-1951/output/*.mp4
+/walls-1951/output/*.mp4
+/gates-1951/output/*.mp4
+/gates-1951/终版/*.mp4

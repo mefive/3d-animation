@@ -1,8 +1,9 @@
+import {asset} from './models.js'
 import {gates,gaps,inner,outer,point,line,X,Z} from './atlas.js'
-import {PI,box,mesh,bar,hall,ink,local,segments,angle,dist} from './shapes.js'
+import {PI,box,mesh,bar,ink,local,segments} from './shapes.js'
 const {wall,white,grey,stone}=ink
 const dir={南:0,北:PI,西:-PI/2,东:PI/2}
-export function cutGate(x,z,a,w,d,h,r,col,doors=1){
+export function cutGate(x,z,a,w,d,h,r,col,doors=1,height=null,square=false){
  function block(u,v,y,bw,bd,bh,cl){
   let [xx,zz]=local(x,z,a,u,v);box(xx,y,zz,bw,bh,bd,cl,a)
  }
@@ -11,10 +12,13 @@ export function cutGate(x,z,a,w,d,h,r,col,doors=1){
   let center=(i-(doors-1)/2)*step,edge=center-r/2,span=edge-left
   block(left+span/2,0,0,span,d,h,col)
   block(left+span/2,0,0,span,d+1,.78,stone)
-  let [xx,zz]=local(x,z,a,center,0),spring=Math.min(4,h*.4)
-  mesh('arch',xx,spring,zz,r,r,d,col,a)
-  block(center,0,spring+.675*r,r,d,h-spring-.675*r,col)
-  block(center,d/2+.1,spring+r*.54,r*.54,.23,.9,white)
+  let [xx,zz]=local(x,z,a,center,0),spring=height?height-(square?0:r/2):Math.min(4,h*.4)
+  if(!square)mesh('arch',xx,spring,zz,r,r,d,col,a)
+  const top=spring+(square?0:.675*r)
+  if(h>top)block(center,0,top,r,d,h-top,col)
+  if(square)block(center,0,spring,r+.88,d+.15,.33,0x62402c)
+  const lintel=spring+(square?.36:.5*r)
+  if(h-lintel>.74)block(center,d/2+.1,lintel+.12,r*.54,.23,Math.min(.87,h-lintel-.22),white)
   left=edge+r
  }
  block((left+w/2)/2,0,0,w/2-left,d,h,col)
@@ -22,116 +26,151 @@ export function cutGate(x,z,a,w,d,h,r,col,doors=1){
  block(0,0,h-.38,w+1,d+1,.4,0xbbb29d)
  for(let sign of [-1,1])block(0,sign*(d/2-.3),h,w,.68,.84,col)
 }
-function archer(x,z,a,b,w,d,h,front){
- let p=(u,v)=>local(x,z,a,u,v)
- const wall2=0x686765
- const fh=front?h*.74:h*.68
- box(x,b,z,w,fh,d,wall2,a)
- const count=front?13:9
- for(let k=0;k<4;k++){
-  let y=b+fh*(.11+.236*k)
-  for(let i=0;i<count;i++){
-   const [cx,cz]=p((i-(count-1)*.5)*(w*.91/count),d*.5)
-   box(cx,y,cz,w/count*.38,fh*.108,.3,0x231d18,a)
-   if(front){const [tx,tz]=p((i-(count-1)*.5)*(w*.91/count),d*.5+.32);box(tx,y+fh*.11,tz,w/count*.60,.2,1,0xaaa698,a,'detail')}
+// Height and base dimensions, metres. Unmeasured segments and roof overhangs are estimates.
+// Width, depth, height, opening width and height, upper building width, depth, height.
+export const metrics=[
+ [95,31.45,14.7,7,8.1,47,23.5,28.95],
+ [43.45,28.55,10.2,6,5.6,31.5,16.83,20.9],
+ [38,24,12,5.4,6.7,31,18.5,22],
+ [39.9,26.4,11.7,5.65,6.50,31.5,15.3,22],
+ [38,25.9,12.6,5.4,6.7,32,19,22],
+ [36,24,12,5.4,6.7,0,0,0],
+ [40.9,28.6,10.75,5.4,6.7,32,15.6,22],
+ [38,24,12,5.4,6.7,31,18.5,22],
+ [38,24,12,5.4,6.7,31,18.5,22],
+ [28.3,13.7,8.30,5.1,5.7,24,10.5,18],
+ [22,14,8.5,5.8,6.5,16,9,6.5],
+ [22,14,8.5,5.8,6.5,16,9,6.5],
+ [24.2,16.2,7.15,5,5.4,18,10,17.6],
+ [24,14,9,5.9,6.8,0,0,0],
+ [14.9,15,5.80,3.65,4.5,11.2,5.5,5.2],
+ [14.9,15,5.50,3.65,4.5,11.2,5.2,5.2]]
+// Walled approaches follow surviving evidence. Deshengmen has a longer enclosure.
+// Half-width, depth, platform width, depth, height, building width, depth, height.
+const courts={
+ 2:[40,75,35,20,12,30,15,17],
+ 4:[41,72,36,19,12,31,14,17],
+ 5:[41,122,39.5,20,12.6,34,12,19.3],
+ 6:[41,78,37,19,12,32,15,17],
+ 7:[39,66,33,17,11,0,0,0],
+ 9:[21,36,19.5,9.7,7.85,12.8,6.5,8],
+ 10:[19.5,23,25,9,9.5,0,0,0],
+ 11:[16,29,21,9,9,13,6,7.1],
+ 12:[17,39,20,10,8.8,13,6,7.8],
+ 13:[12,39.5,19,9,8,0,0,0],
+ 14:[13.75,15.5,15.5,6.6,5.8,9,4.6,4.7],
+ 15:[15,14.5,16,6.6,5.8,9,4.6,4.7]}
+function ramp(x,z,a,h,w,d,index){
+ const len=4.5*h
+ for(let k of [-1,1]){
+  if(index>=14&&k===1)continue
+  // 西直门南侧与崇文门西侧各有一个通行缺口
+  if(index===6&&k===1||index===1&&k===-1)continue
+  const [u,v]=local(x,z,a,k*(w*.42+len*.5),-d*.5-2.7)
+  mesh('ramp',u,0,v,len,h,5.2,0x756f63,k===1?a:a+PI)
+  for(let j=0;j<17;j++){
+   const [m,n]=local(u,v,a,k*((j+.5)*len/17-len*.5),-2.36)
+   box(m,(1-(j+1)/17)*h,n,len/17+.01,h/17+.91,.51,wall,a,'detail')
   }
-  for(let sign of [-1,1])for(let i=0;i<4;i++){
-   const [xx,zz]=p(sign*w*.5,d*(i/4-.375))
-   box(xx,y,zz,.35,fh*.105,d*.10,0x211e1b,a)
-  }
- }
- if(front){
-  // 正阳门箭楼改建后的白色窗楣和挑台
-  for(let i=0;i<13;i++)for(let k=0;k<4;k++){
-   let [x1,z1]=p((i-6)*w*.91/13,d*.5+.51)
-   let y=b+fh*(.11+.236*k)
-   box(x1,y+fh*.115,z1,1.88,.15,.92,stone,a,'detail')
-   box(x1,y-.09,z1,1.61,.16,.48,stone,a,'detail')
-  }
- }
- for(let i=0;i<2;i++){
-  mesh('roof',x,b+fh*(.755+.245*i),z,w+5-i*1.4,i?h-fh:h*.21,d+5-i*1.4,grey,a)
- }
- for(let side of [-1,1]){
-  let [xx,zz]=p(side*w*.5,-d*.39)
-  box(xx,b,zz,2.4,fh*.45,3.2,wall2,a)
+  const [m,n]=local(x,z,a,k*w*.37,-d*.5-2.65)
+  box(m,0,n,w*.14,h,5.42,wall,a)
  }
 }
 function tower(g,i){
+ if(i===0){
+  asset('Platform',0,0,0)
+  asset('Timber',0,14.7,0)
+  asset('Arrow',0,0,Z(975))
+  return
+ }
  let [name,u,v,side,main,arrow,enclosure]=g
- let [x,z]=point([u,v]),a=dir[side],f=i===0,small=i>=14||i===10||i===11
- let w=[47,36,38,39.9,38,36,38,38,38,27,16,16,24.2,22,14.9,14.9][i]
- let h=[13.4,12,12,11.7,12.6,12,12,12,12,8,6,6,7.15,6,5.8,5.5][i],d=i===3?26.4:i===4?25.9:small?15:i===12?16.2:f?29:w*.65
+ let [x,z]=point([u,v]),a=dir[side],small=i>=14||i===10||i===11
+ const [w,d,h,tunnel,rise,tw,td,th]=metrics[i]
  const p=(dx,dz)=>local(x,z,a,dx,dz)
- const tunnel=f?7:i===3?5.65:small?3.65:i>=9?4:5.4
- cutGate(x,z,a,w,d,h,tunnel,wall)
- // 主城台向墙体接合，保留正阳门两侧道路
- if(i!==0&&w<24){
-  for(let s of [-1,1]){
-   let [u,v]=p(s*w/2,0)
-   box(u,0,v,6,h,Math.min(9,d),wall,a)
-  }
+ cutGate(x,z,a,w,d,h,tunnel,wall,1,rise,i>=14)
+ if(main){
+  if(small)asset('SmallGate',x,h,z,a,tw/11.7,th/7.56,td/8.4)
+  else if(i===12)asset('Hall3',x,h,z,a,tw/18,th/17.6,td/10)
+  else if(i===3)asset('EastHall',x,h,z,a)
+  else if([1,6,9].includes(i))asset('OldHall',x,h,z,a,tw/31.5,th/22,td/15.3)
+  else asset('Hall5',x,h,z,a,tw/34,th/22,td/20)
+  ramp(x,z,a,h,w,d,i)
  }
- if(main)hall(x,z,h,w*.97,d*.96,f?43.65-h:small?7:i>=9?15:22,grey,a,small?1:2)
- let far=f?Z(975)-Z(951):small?30:i>=9?53:79
- const [xx,zz]=p(0,far),aw=f?43:small?14:i>=9?23:32,ad=f?22:small?10:i>=9?12:17
- if(i===1||i===8||i===3)return
+ if(i===3){
+  // 东直门铁路道口。按旧图的轨道位置安放栏杆和道口房，间距为估值。
+  const crossing=(u,v,key)=>{
+   const [xx,zz]=p(u,51+v+.04*u)
+   asset(key,xx,.04,zz,a-.04)
+  }
+  for(const sign of [-1,1]){
+   crossing(sign*9.7,5,sign<0?'Barrier0':'Barrier1')
+   for(let j=0;j<8;j++)crossing(sign*10.3+(sign<0?-4.76:0)+sign*4.76*j,5,'Fence1')
+  }
+  crossing(13,7.1,'Booth')
+ }
+ if(!courts[i])return
+ const [radius,reach,pw,pd,ph,aw,ad,ah]=courts[i]
+ const far=reach+pd/2
+ const [xx,zz]=p(0,far)
+ const thickness=i>=9?3.5:6
  if(enclosure){
-  const radius=small?16:i>=9?27:43,dd=far-ad*.5
   for(let sign of [-1,1]){
-   const outerPt=p(sign*radius,dd*.65),corner=p(sign*(radius-7),dd),edge=p(sign*aw*.43,dd)
+   const outerPt=p(sign*radius,reach*.69),corner=p(sign*(radius-thickness*.9),reach),edge=p(sign*(pw*.5-.6),reach)
    let start=p(sign*radius,0)
-   const sideGate=(sign===1||[2,4,5,6,7].includes(i))
-   if(sideGate){
-    const offset=i<9?26:dd*.31;const [sx,sz]=p(sign*radius,offset)
-    const width=small?7:i>=9?11:16
-    cutGate(sx,sz,a+PI/2,width,small?4:8,h*.94,small?3:5.6,wall)
-    bar(start,p(sign*radius,offset-width*.49),0,h*.94,small?4:8,wall)
-    start=p(sign*radius,offset+width*.49)
+   if(i<9){
+    const offset=26,[sx,sz]=p(sign*radius,offset)
+    cutGate(sx,sz,a+PI/2,16,thickness,h*.94,5.6,wall)
+    bar(start,p(sign*radius,offset-7.9),0,h*.94,thickness,wall)
+    start=p(sign*radius,offset+7.9)
+    if(i===6&&sign===1||i===7&&sign===-1)
+     asset('SmallGate',sx,h*.94,sz,a+PI/2,.74,.73,.62)
    }
-   segments([start,outerPt,corner,edge],(q,r)=>bar(q,r,0,h*.94,small?4:8,wall,2))
+   segments([start,outerPt,corner,edge],(q,r)=>{
+    bar(q,r,0,h*.94,thickness,wall,1.8)
+    bar(q,r,h*.94,.34,thickness+.45,stone,2)
+   })
   }
  }
- if(arrow||enclosure){
-  if(f)cutGate(xx,zz,a,aw+8,ad+7,12.5,7,wall)
-  else box(xx,0,zz,aw+4,h,ad+3,wall,a)
-  if(arrow)archer(xx,zz,a,f?12.5:h,aw,ad,f?22.87:small?6:i>=9?10:16,f)
-  if(f){
-   for(let s of [-1,1]){
-    let [bx,bz]=p(0,far+s*(ad/2+3.6))
-    box(bx,11,bz,aw+8,.85,1.7,stone,a)
-    for(let j=-14;j<=14;j++){
-     let [qx,qz]=p(j*1.7,far+s*(ad/2+3.6))
-     box(qx,11.8,qz,.27,1.14,.27,white,a,'detail')
-    }
-    box(bx,12.82,bz,aw+8,.16,.4,stone,a)
-   }
-  }
+ if(i<9)box(xx,0,zz,pw,ph,pd,wall,a)
+ else{
+  const passage=i===9?[5.2,6.2]:i>=14?[3.65,4.47]:[5,5.55]
+  cutGate(xx,zz,a,pw,pd,ph,passage[0],wall,1,passage[1])
+ }
+ if(arrow){
+  const spec=i===5?['BarbicanNorth',34,12,19.3]:i>=14?['SideTower',9,4.6,4.7]:i>=9?['OuterLookout',12,7,7]:['Lookout',32,16,17]
+  const [name,width,depth,height]=spec
+  asset(name,xx,ph,zz,a,aw/width,ah/height,ad/depth)
  }
 }
-export const cuts=[...gates.map(([n,u,v],i)=>[X(u),Z(v),i===0?43:i>=9?5:11]),...[[185.8,975],[900,1430],[1032,950],[1113,962]].map(([u,v])=>[X(u),Z(v),7]),...gaps.map(([n,u,v])=>[X(u),Z(v),n==='和平门'?24:12])]
+export const cuts=[...gates.map(([n,u,v],i)=>[X(u),Z(v),i===0?67:i>=9?5:11]),...[[185.8,975],[900,1430],[1032,950],[1113,962]].map(([u,v])=>[X(u),Z(v),7]),...gaps.map(([n,u,v])=>[X(u),Z(v),n==='和平门'?24:12])]
 export function fortifications(){
  for(const path of [inner,outer]){
-  const big=path===inner,h=big?12:6.3,depth=big?18:9
+  const big=path===inner
   segments(big?line(path):line(path).reverse(),(p,q,len,a)=>{
+   const midX=(p[0]+q[0])/2,midZ=(p[1]+q[1])/2
+   const [section,h,depth,top,pitch]=big?['Wall',12,18,18,119]:
+    midZ<40?midX<0?['WallShort',7.15,15,11,165]:['WallEast',7.15,13.3,10.4,170]:
+    midZ>3000&&Math.abs(p[0]-q[0])>Math.abs(p[1]-q[1])?['WallSouth',6.18,11.8,9.9,262]:
+    midX<0?['WallWest',7.68,7.8,4.48,211]:['WallEast',7.15,13.3,10.4,200]
    const sub=(l,r)=>{
     if(r-l<1)return
     let [x,z]=local(...p,a,(l+r)/2,0)
-    box(x,0,z,r-l+.4,h,depth,wall,a)
-    box(x,0,z,r-l+.4,1.04,depth+1.15,0xaaa18b,a)
-    box(x,h-.36,z,r-l+.25,.4,depth+.67,0xada18c,a)
-    for(let side of [-1,1]){
-     const [bx,bz]=local(x,z,a,0,side*(depth/2-.46))
-     box(bx,h,bz,r-l,.92,.95,wall,a)
-     // Both wall loops run clockwise. Exterior is at local -Z.
-     if(side===-1)for(let j=1;j<r-l;j+=2.18){
-      const [xx,zz]=local(bx,bz,a,j-(r-l)/2,0)
-      box(xx,h+.91,zz,1.51,.84,.86,wall,a,'tooth')
-     }
+    // Inner and outer walls use the same modular coursing at different section sizes.
+    box(x,0,z,r-l+.24,h-.06,top-.22,wall,a)
+    const n=Math.ceil((r-l)/18),step=(r-l)/n
+    for(let i=0;i<n;i++){
+     const [wx,wz]=local(...p,a,l+(i+.5)*step,0)
+     asset(section,wx,0,wz,a+PI,step/18,1,1,.92+.055*Math.sin(i*.52))
     }
-    for(let j=55;j<r-l-38;j+=big?105:125){
+    for(let j=55;j<r-l-38;j+=pitch){
      const [xx,zz]=local(x,z,a,j-(r-l)/2,-depth*.5-2)
-     box(xx,0,zz,big?15:10,h+.92,big?8:5,wall,a)
+     const width=big?15:10
+     box(xx,0,zz,width,h,big?8:5,wall,a)
+     box(xx,h,zz,width+.35,.34,big?8.32:5.35,stone,a)
+     for(let j=-3;j<=3;j++){
+      const [u,v]=local(xx,zz,a,j*width/7,big?-3.34:-2)
+      box(u,h+.32,v,width/9,1.17,.94,wall,a,'tooth')
+     }
     }
    }
    let start=0
@@ -149,9 +188,9 @@ export function fortifications(){
   const a=n==='和平门'?0:PI/2
   cutGate(X(u),Z(v),a,n==='和平门'?48:25,18,12,n==='和平门'?7.8:8.8,wall,n==='和平门'?2:1)
  }
- for(let [u,v,a] of [[1035,934,PI/4],[1035,155,3*PI/4],[180,1448,-PI/4]]){
-  let x=X(u),z=Z(v),big=u>900
-  box(x,0,z,32,big?13:7,28,wall,a)
-  archer(x,z,a,big?13:7,big?29:17,big?22:12,big?16:8,false)
- }
+ asset('Corner',X(1035),0,Z(934))
+ box(X(1035),0,Z(155),32,13,28,wall,3*PI/4)
+ asset('Lookout',X(1035),13,Z(155),3*PI/4,.94,.97,1.21)
+ // Outer corner towers were lost before 1951. The SE platform survived until the early 1950s.
+ box(X(1100),0,Z(1456),18,7,16,wall,.11)
 }

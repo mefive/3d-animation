@@ -23,11 +23,8 @@ export function finish(mat,ground=false){
   shader.fragmentShader='varying vec3 vLoc;\n'+grain+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(ground?`
    vec2 uvGround=vLoc.xz;
    float rough=.53*valueNoise(uvGround*.054)+.31*valueNoise(uvGround*.34)+.16*valueNoise(uvGround*2.4);
-   if(diffuseColor.b>diffuseColor.r*1.7){
-    float wave=valueNoise(uvGround*vec2(.31,1.35))*.6+valueNoise(uvGround*vec2(.08,.34))*.4;
-    float reflection=pow(1.-clamp(normalize(cameraPosition-vLoc).y,0.,1.),3.);
-    diffuseColor.rgb=mix(diffuseColor.rgb*mix(.76,1.23,wave),vec3(.45,.62,.70),reflection*(.28+.65*wave));
-   }else{diffuseColor.rgb*=.83+rough*.29;}
+   if(diffuseColor.b>diffuseColor.r*1.7)discard;
+   diffuseColor.rgb*=.83+rough*.29;
   `:`
    vec3 dp=dFdx(vLoc),dq=dFdy(vLoc);
    float fp=max(length(dp),length(dq));

@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "scripts": { "build": "node build.mjs", "test": "node build.mjs && node tests/geometry.mjs && node tests/navigation.mjs && node tests/check.mjs" },
+  "scripts": { "build": "node build.mjs", "test": "node build.mjs && node tests/geometry.mjs && node tests/kit.mjs && node tests/navigation.mjs && node tests/check.mjs" },
   "devDependencies": { "esbuild": "0.25.11", "playwright-core": "1.56.1", "three": "0.180.0" }
 }

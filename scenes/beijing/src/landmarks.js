@@ -1,3 +1,5 @@
+import {asset} from './models.js'
+import {shops,yards,tracks} from '../assets/plan.json'
 import {X,Z,point,line} from './atlas.js'
 import {PI,box,mesh,ring,tree,rand,pick,hall,bar,segments,ink,local} from './shapes.js'
 import {cutGate} from './fort.js'
@@ -202,141 +204,55 @@ function towers(){
  for(let [u,v] of [[429,545],[870,568],[760,828],[518,827],[596,827],[663,931]])archway(X(u),Z(v),u===663?0:PI/2)
 }
 function qianmen(){
- archway(0,Z(997),0,true)
- // 以两张 1951 年街景约束沿街比例。商店只表现开间、檐口、雨篷与空白招牌。
- for(let sign of [-1,1]){
-  for(let z=Z(993);z<Z(1032);){
-   let w=10+rand()*10,d=13+rand()*7,h=pick([5.6,7.4,8.6,9.8,11])
-   let mid=z+w/2,x=sign*(15+d/2+rand()*1.8),front=x-sign*d*.5
-   z+=w+.5
-   if(Math.abs(mid-Z(1025))<w*.5+6)continue
-   let c=pick([0xac9276,0x968878,0x887660,0xc3b095,0xcdbfa3])
-   box(x,0,mid,d,h,w,c)
-   mesh('shopRoof',x,h,mid,w+.6,2.4,d+.4,grey,PI/2)
-   box(front,0,mid,.66,h+1,w,c)
-   for(let j=0;j<4;j++){
-    let zz=mid+w*(j/4-.375)
-    box(front-sign*.38,.24,zz,.2,3.11,w*.229,0x412f22)
-    if(h>7)box(front-sign*.4,4.97,zz,.22,1.88,w*.153,0x394044)
-    for(let n of [-1,0,1])box(front-sign*.52,.31,zz+n*w*.063,.15,2.98,.074,0x906040)
-   }
-   for(let j=0;j<4;j++){
-    const zz=mid+w*(j/4-.375)
-    if(h>7){
-     for(let k of [-1,0,1])box(front-sign*.59,4.93,zz+k*w*.072,.22,1.98,.094,0x745440,0,'detail')
-     for(let hh of [4.86,5.98,6.84])box(front-sign*.58,hh,zz,.26,.095,w*.16,0xa89070,0,'detail')
+ asset('Paifang',0,.31,Z(997))
+ asset('Inscription',0,.31,Z(997))
+ asset('Station',185,0,Z(968))
+ for(const [i,x,z,a] of shops)asset('Shop'+i,x,.05,z,a)
+ for(const [i,x,z,a] of yards)asset('Yard'+i,x,0,z,a)
+ for(let side of [-1,1]){
+  const x=side*12.52
+  for(let z=262;z<1057;z+=25){
+   ring(x,z,0,.21,8.42,0x57473a)
+   ring(x,z,0,.33,1.23,0x413932)
+   for(const h of [7.38,8.07]){
+    box(x,h,z,2.45,.12,.14,0x402d22)
+    for(let j of [-1,-.54,.54,1]){
+     ring(x+j,z,h,.16,.22,0xcab99b, 'round')
+     if(z>262)box(x+j,h+.18,z-12.5,.028,.03,25,0x393635)
     }
-    for(let hh of [.55,1.12,2.74,3.04])box(front-sign*.66,hh,zz,.08,.078,w*.23,0x986840,0,'detail')
-    for(let k of [-1,1])box(front-sign*.63,1.24,zz+k*w*.033,.098,1.39,.048,0x996a47,0,'detail')
-    box(front-sign*.65,.18,zz,.15,.92,w*.219,0x633e2e,0,'detail')
-    box(front-sign*.65,1.16,zz,.11,1.48,w*.204,0x465051,0,'detail')
    }
-   for(let hh of [3.51,4.58])box(front-sign*.84,hh,mid,.12,.09,w*.85,0xb79960,0,'detail')
-   box(front-sign*.8,0,mid,1.57,.39,w+.1,0xb0a08b)
-   box(front-sign*.61,3.51,mid,.35,1.13,w*.85,pick([0x39281a,0xaa8444,0x82271b,0x2a392e]))
-   box(front-sign*1.1,3.2,mid,2.55,.13,w*.96,pick([0x80755c,0xc9af7b,0x755945]))
-   box(front-sign*.45,h,mid,1.3,.37,w+.28,stone)
-   box(front-sign*.68,h-.41,mid,.65,.14,w+.19,0x6b6254)
-   if(h>7){
-    for(let s of [-1,1])box(front-sign*.52,4.7,mid+s*(w*.5-.33),.63,h-4.1,.5,c)
-    for(let j=0;j<9;j++)box(front-sign*.52,h-.33,mid+w*(j-4)/10,.83,.46,.29,stone,0,'detail')
-    if(c===0xc3b095||c===0xcdbfa3){
-     mesh('crest',front,h+.89,mid,w,1.84,.85,c,PI/2)
-     mesh('crestCap',front,h+.99,mid,w+.34,1.84,1.28,stone,PI/2)
-    }
-   }else{
-    mesh('roof',front,h+.16,mid,w+1,1.4,5.2,grey,PI/2)
+   bar([x,z],[side*2.05,z],7.02,.047,.059,0x342e27)
+  }
+  for(let z=-150;z<170;z+=28){
+   ring(side*65,z,0,.24,7.81,0x393b37)
+   bar([side*65,z],[side*56,z],7,.08,.11,0x5c5750)
+  }
+  for(let i=1;i<tracks.length;i++){
+   let [x,z]=tracks[i-1],[u,v]=tracks[i]
+   let a=Math.atan2(u-x,z-v)
+   for(let t of [-.72,.72]){
+    const offset=Math.cos(a)*t,depth=Math.sin(a)*t
+    bar([side*(x+offset),z+depth],[side*(u+offset),v+depth],.3,.091,.11,0x4c4840,.055)
    }
-   for(let s of [-1,1]){
-    box(front-sign*2.32,2.96,mid+s*w*.235,.13,.34,w*.466,0xb59962,0,'detail')
-    box(front-sign*2.33,2.99,mid+s*w*.235,.14,.055,w*.466,0x734b2b,0,'detail')
-   }
-   if(rand()>.4){
-    const u=front-sign*1.21,v=mid-w*.42
-    box(u,4.65,v,1.65,3.65,.25,pick([0xab4925,0xd1b579,0x334335]))
-    for(let side of [-1,1]){
-     for(let i of [-1,1])box(u+side*.76,4.7,v+i*.132,.062,3.56,.02,0xc39852)
-     for(let hh of [4.69,8.22])box(u,hh,v+side*.133,1.58,.065,.022,0xc39852)
-    }
-    box(u,8.34,v,2.27,.13,.52,grey)
-   }
+   if(i>1)bar([side*x,z],[side*u,v],.212,.087,13,0x847e74,.61)
+   bar([side*x,z],[side*u,v],6.925,.041,.042,0x352f29,.015)
+  }
+  for(let z=266;z<642;z+=2.4){
+   if(Math.abs(z-Z(1025))<7)continue
+   box(side*13.86,0,z,4.31,.39,2.398,0xb4a68f,0,'detail')
+   box(side*11.79,.20,z,.32,.24,2.363,0x81776a,0,'detail')
+  }
+  for(let j=0;j<12;j++)tree(side*(70+j*14),-22,9+rand()*5)
+  for(let j=0;j<27;j++)tree(side*(35+rand()*19),284+j*14,8+rand()*6)
+  for(let j=0;j<5;j++)tree(side*(20+j*6),32,6+rand()*3)
+  // Keep the central approach clear, including the two flanking tram lines.
+  box(side*26.2,.014,80,48,.18,138,0xaea18b)
+  for(let j=0;j<8;j++){
+   const xx=side*(138+j*10)
+   box(xx,.1,55,.27,4.1,.27,0x414341)
+   box(xx,4.27,55,10,.14,7,0x585754)
   }
  }
- for(let s of [-1,1]){
-  // 1950 年街道图上正阳门两侧均有电车线。曲线半径与中心距待查。
-  const z0=Z(984)
-  for(let k of [-1,1]){
-   const track=s*2.05+k*.72
-   box(track,.32,(Z(1111)+z0)/2,.103,.055,Z(1111)-z0,0x514a40)
-   let prev=[track,z0],wire=[s*2.05,Z(985)]
-   const segment=(x,z,tx=0,tz=-1)=>{
-    const length=Math.hypot(tx,tz)
-    const pt=[s*x-k*.72*tz/length,z+k*.72*s*tx/length]
-    if(k===1){
-     bar(wire,[s*x,z],6.96,.061,.06,0x392f27,.015)
-     wire=[s*x,z]
-    }
-    bar(prev,pt,.325,.065,.099,0x4c453d,.05)
-    prev=pt
-   }
-   const cubic=(x0,z0,x1,z1,x2,z2,x3,z3)=>{
-    for(let i=1;i<=24;i++){
-     let t=i/24,a=1-t
-     segment(x0*a**3+3*x1*a*a*t+3*x2*a*t*t+x3*t**3,z0*a**3+3*z1*a*a*t+3*z2*a*t*t+z3*t**3,
-      (x1-x0)*a*a+2*(x2-x1)*a*t+(x3-x2)*t*t,(z1-z0)*a*a+2*(z2-z1)*a*t+(z3-z2)*t*t)
-    }
-   }
-   cubic(2.05,z0,2.05,z0-13,33.5,Z(980),33.5,Z(975))
-   segment(33.5,Z(944))
-   cubic(33.5,Z(944),33.5,Z(932),36,Z(932),95,Z(928))
-  }
-  for(let v of [945,950,955,960,965,970,975]){
-   ring(s*41,Z(v),0,.23,7.9,0x615746)
-   bar([s*41,Z(v)],[s*32,Z(v)],7,.08,.11,0x534737)
-  }
-  let prev
-  for(let z=Z(985);z<Z(1032);z+=33){
-   ring(s*12.8,z,0,.17,8.2,0x625441)
-   ring(s*12.8,z,0,.32,1.21,0x645947)
-   for(let h of [7.39,7.93]){
-    box(s*12.8,h,z,2.2,.1,.13,0x504335)
-    for(let j of [-.95,-.43,.43,.95])ring(s*12.8+j,z,h+.1,.123,.21,0xc0bba4)
-   }
-   bar([0,z],[s*12.8,z],7,.046,.053,0x413827)
-   if(prev)bar([s*2.05,prev],[s*2.05,z],6.96,.066,.066,0x392f27)
-   prev=z
-  }
- }
- // 前门东站
- const x=185,z=Z(968)
- box(x,0,z,133,11,21,0xbda585)
- box(x,11,z,136,.75,23,0xdecdb2)
- for(let i=-10;i<=10;i++){
-  box(x+i*6,1,z+10.6,3.5,7,.35,0x433e36)
-  box(x+i*6-2.6,0,z+10.9,.8,10.2,.59,white)
- }
- box(x,0,z+4,39,15,22,0xb99470)
- for(let i=-10;i<=10;i++){
-  let h=8*Math.sqrt(1-(i/10)**2)
-  box(x+i*1.7,14,z+4,1.71,h+1,20,0xb9926c)
-  box(x+i*1.7,14.8+h,z+4,1.72,1,21,white)
- }
- for(let j=-2;j<=2;j++)box(x+j*6,2,z+15.2,4.1,10,.41,0x44352b)
- box(x+32,0,z,10,26,11,0xb39977)
- for(let side of [-1,1])for(let j of [-1,1])box(x+32+side*4.74,13,z+j*5.27,.64,14,.7,white)
- for(let i=0;i<24;i++){
-  let a=i*PI/12
-  box(x+32+Math.cos(a)*2.21,20+Math.sin(a)*2.21,z+5.6,.49,.49,.31,0x493c2d)
- }
- for(let j=-9;j<=9;j++){
-  let h=Math.sqrt(1-j*j/90)*4.42
-  box(x+32+j*.22,20-h/2,z+5.63,.235,h,.25,white)
- }
- box(x+32,20,z+5.87,1.32,.16,.18,0x1a2323)
- box(x+32,20,z+5.88,.14,1.8,.18,0x1a2323)
- for(let y of [16,24,26])box(x+32,y,z,11,.6,12,white)
- ring(x+32,z,26,11,9,grey,'cone')
- ring(x+32,z,34,.44,4,grey)
  for(let k=0;k<38;k++){
   let xx=X(726+Math.floor(k/7)*21.6+rand()*4),zz=Z(847+(k%7)*10.5+rand()*4)
   let ht=7+rand()*8,w=29+rand()*48;box(xx,0,zz,w,ht,21,0xb29b7c,0,'filler')

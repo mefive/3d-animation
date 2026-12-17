@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 
@@ -8,6 +9,11 @@ const { outputFiles: [js] } = await build({
   write: false,
   minify: true,
   format: 'iife',
+  plugins:[{name:'packed-models',setup(api){
+    api.onLoad({filter:/\.glb$/},async ({path})=>({
+      contents:gzipSync(await readFile(path),{level:8}),loader:'binary'
+    }))
+  }}],
   loader: { '.glsl': 'text' }
 })
 const license = await readFile(new URL('../LICENSE', import.meta.resolve('three')), 'utf8')

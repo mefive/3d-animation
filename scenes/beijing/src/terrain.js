@@ -1,10 +1,12 @@
+import {embankments} from './water.js'
+import {asset} from './models.js'
 import {finish} from './finish.js'
 import * as T from 'three'
 import {inner,outer,roads,gates,gaps,rails,lakes,X,Z,line,point} from './atlas.js'
 import {PI,box,bar,mesh,tree,rand,pick,segments,local,ink} from './shapes.js'
 const water='#386f7a'
 const moats=[
- [249,947,251,538,255,256,255,200,309,176,394,124,429,112,462,113,510,121,793,126,1011,129,1043,134,1058,161,1057,252,1056,570,1055,918,1045,946,1065,972],
+ [249,968,249,940,251,538,255,256,255,200,309,176,394,124,429,112,432,112,446,104,461,104,473,113,510,121,793,126,1011,129,1043,134,1058,161,1057,252,1056,570,1051,918,1045,946,1047,958,1065,972],
  [167,970,242,970,281,968,393,968,429,982,463,968,636,975,650,983,663,989,677,981,694,975,845,970,864,984,875,986,898,970,1065,972,1136,975],
  [249,920,172,918,169,1110,166,1324,166,1466,308,1460,480,1449,579,1444,663,1445,904,1445,1061,1466,1110,1471,1115,1404,1135,1360,1122,1108,1126,937,1052,937]]
 export const forbidden=[618,581,708,581,708,727,618,727,618,581]
@@ -27,7 +29,7 @@ const noBuild=[
  [621,479,706,479,707,574,622,574],
  [628,818,701,818,701,847,676,847,676,930,646,930,646,847,628,847],
  [649,927,678,927,678,994,649,994],
- [654,989,672,989,672,1034,654,1034],
+ [645,990,681,990,681,1053,645,1053],
  [591,952,756,952,756,976,591,976],
  [658,236,674,236,674,282,658,282],
  [780,1215,826,1215,826,1396,780,1396],
@@ -90,7 +92,7 @@ export function terrain(scene){
  }
  for(let [i,a] of moats.entries()){
   let l=line(a),w=[42,31,27][i];path(c,l,'#6d7855',w+25);path(c,l,water,w)
-  reserve(l,w+14)
+  reserve(l,w+14);embankments(l,w)
  }
  for(let a of [[620,395,618,405],[494,185,514,207,524,202],[636,304,646,304],[696,818,718,818,726,790,726,740],[712,714,714,769,704,806,685,815,637,815,616,809,611,770,611,729]]){
   path(c,line(a),water,10);reserve(line(a),18)
@@ -121,13 +123,17 @@ export function terrain(scene){
   let a={南:0,北:PI,西:-PI/2,东:PI/2}[side]
   let amount=i===0?295:i>=9?153:190
   reserve([[x,z],local(x,z,a,0,amount)],i===0?119:i>=9?84:127)
-  let offset=[Z(988)-Z(951),207,151,144,119,119,126,118,203,106,93,99,126,86,86,86][i]
-  bridge(x,z,a,offset,i===0?32:15,i===0?38:68)
+  if(i!==0)reserve([local(x,z,a,-90,-16),local(x,z,a,90,-16)],38)
+  let offset=[Z(988)-Z(951),207,151,144,119,175,126,118,203,106,93,99,126,86,86,86][i]
+  if(!i)asset('Bridge',x,0,z+offset)
+  else bridge(x,z,a,offset,i===9?23:15,68)
  }
  function bridge(x,z,a,off,w,d){
   let [cx,cz]=local(x,z,a,0,off)
   box(cx,0,cz,w,.33,d,0x968b7a,a)
   for(let side of [-1,1]){
+   const [ax,az]=local(cx,cz,a,0,side*16)
+   box(ax,-3.5,az,w-.64,3.53,1.83,0x6c6861,a)
    let [xx,zz]=local(cx,cz,a,w/2*side,0)
    box(xx,.32,zz,.52,.91,d,0xc9bda6,a)
    for(let j=-d/2;j<=d/2;j+=4){
@@ -147,35 +153,33 @@ export function terrain(scene){
  const data=mask.getImageData(0,0,2200,2200).data
  const test=(x,z)=>data[4*(Math.floor((z+6700)/5)*2200+Math.floor((x+5500)/5))]
  const clear=(x,z,w,d)=>[-w,0,w].every(a=>[-d,d,0].every(b=>test(x+a,z+b)>218))
- const tiles=[0x69635c,0x57595a,0x6b6762,0x4c5052,0x696866,0x565555,0x625e58,0x504942,0x7b7266]
  let count=0
- for(let z=-5420;z<3310;){
-  let depth=23+rand()*14
-  for(let x=-4170;x<3910;){
-   let cell=19+rand()*17,xx=x+cell/2,zz=z+rand()*4,south=zz>100
+ // Within each block use long east-west lanes with parallel courtyard entrances.
+ // Plot sizes are estimates. The clearance grid protects the traced roads and lakes.
+ for(let z=-5340;z<3320;){
+  const depth=26+rand()*10,mid=z+depth/2
+  let run=0
+  for(let x=-4110;x<3870;){
+   const cell=20+rand()*10,xx=x+cell/2
    x+=cell
-   if(!clear(xx,zz,cell*.45,depth*.45))continue
-   let sparse=south&&(Math.abs(xx)>2180||zz>1950)
-   let cluster=Math.sin(xx*.009+zz*.01)*.4+Math.sin(xx*.024-zz*.008)*.3+Math.cos(zz*.025)*.3
-   if(rand()<(sparse?.65+cluster*.35:.065+cluster*.1))continue
-   let h=3.2+rand()*1.9,w=cell*.85,d=7+rand()*3
-   const tint=pick(tiles),plaster=pick([0xa5937c,0x958775,0xad9f88,0x8a7e6c])
-   function home(u,v,width,ht,dp,rot=0){
-    box(u,0,v,width,ht,dp,plaster,rot,'home')
-    mesh('house',u,ht,v,width+1.3,dp*.31,dp+1.3,tint,rot)
-
-   }
-   home(xx,zz-depth*.21,w,h,d)
-   if(depth>27&&rand()>.27)home(xx+(rand()-.5)*3,zz+depth*.29,w*.84,h*.84,d*.75)
-   if(cell>31&&rand()>.2)home(xx-cell*.32,zz+depth*.05,depth*.23,h*.78,6.5,PI/2)
-   if(rand()>.45)tree(xx+cell*.23,zz+depth*.07,5+rand()*8)
-   count++
+   if(!clear(xx,mid,cell*.49,depth*.5)){run=0;continue}
+   const sparse=mid>83&&(Math.abs(xx)>2110||mid>1960)
+   const density=Math.sin(xx*.011+mid*.009)*.25+Math.cos(mid*.024)*.24
+   if(rand()<(sparse?.59+density*.63:.039)){run=0;continue}
+   // Short alleys open to the next lane rather than running through every block.
+   if(run>7&&rand()>.45){x+=3.2;run=0}
+   const k=Math.floor(rand()*3),h=.84+rand()*.35
+   asset('Yard'+k,xx,0,mid,0,(cell-.69)/20,h,(depth-3.9)/28,.72+rand()*.47)
+   stain(c,xx,mid,cell-.35,depth-3.33,'#897d68')
+   stain(c,xx,mid+depth*.49,cell+.12,2.95,'#c1ae91')
+   if(rand()>.44)tree(xx+(rand()-.5)*4,mid+rand()*3,6+rand()*6)
+   count++;run++
   }
   z+=depth
  }
  for(let j=0;j<85000;j++){
   const x=rand()*10700-5350,z=rand()*10600-6500,s=test(x,z)
-  if(s===85||s===255&&rand()>.76||!s&&(Math.abs(x)>4140||z< -5650||z>3440)&&rand()>.79)
+  if(s===85||s===255&&rand()>.964||!s&&(Math.abs(x)>4140||z< -5650||z>3440)&&rand()>.79)
    tree(x,z,5+rand()*11)
  }
  for(let [n,w,...a] of roads){
@@ -203,6 +207,6 @@ export function terrain(scene){
  const floor=new T.Mesh(new T.PlaneGeometry(11000,11000),finish(new T.MeshLambertMaterial({map:tex}),true))
  floor.rotation.x=-PI/2;floor.position.z=-1200;floor.receiveShadow=true;scene.add(floor)
  const far=new T.Mesh(new T.PlaneGeometry(70000,70000),new T.MeshLambertMaterial({color:0x9eaa7d}))
- far.rotation.x=-PI/2;far.position.y=-1;scene.add(far)
+ far.rotation.x=-PI/2;far.position.y=-12;scene.add(far)
  return count
 }
